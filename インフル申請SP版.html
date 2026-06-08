@@ -1,0 +1,2355 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>インフルエンザ予防接種予約 | くすりの窓口健康保険組合</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --blue:#007AFF; --blue-d:#0A6CE0; --indigo:#5E5CE6; --teal:#30B0C7;
+  --green:#34C759; --orange:#FF9F0A; --red:#FF3B30; --pink:#FF375F;
+  --ink:#1c1c1e; --ink2:rgba(60,60,67,.78); --ink3:rgba(60,60,67,.6); --ink4:rgba(60,60,67,.42);
+  --glass:rgba(255,255,255,.5); --glass-2:rgba(255,255,255,.62); --glass-strong:rgba(255,255,255,.74);
+  --glass-tint:rgba(0,122,255,.1); --edge:rgba(255,255,255,.7); --hair:rgba(60,60,67,.13);
+  --blur:saturate(180%) blur(22px); --blur-lite:saturate(160%) blur(14px);
+  --r:28px; --r-md:22px; --r-sm:16px;
+  --glass-sh:0 8px 32px rgba(20,40,90,.13), 0 1px 2px rgba(20,40,90,.08), inset 0 1px 0 var(--edge), inset 0 0 0 .5px rgba(255,255,255,.35);
+  --float-sh:0 14px 44px rgba(20,40,90,.2), 0 2px 6px rgba(20,40,90,.1), inset 0 1px 0 var(--edge), inset 0 0 0 .5px rgba(255,255,255,.4);
+  --font:-apple-system,'SF Pro Text',BlinkMacSystemFont,'Hiragino Sans','Hiragino Kaku Gothic ProN',system-ui,sans-serif;
+}
+*{box-sizing:border-box;}
+html{-webkit-tap-highlight-color:transparent;scroll-behavior:smooth;}
+body{
+  margin:0;font-family:var(--font);color:var(--ink);line-height:1.5;letter-spacing:-.01em;
+  background:#dfe3ea;-webkit-font-smoothing:antialiased;
+}
+.app{
+  max-width:480px;margin:0 auto;min-height:100vh;position:relative;z-index:0;overflow:hidden;
+  display:flex;flex-direction:column;
+  background:#f2f3f7;
+}
+/* 背景の光のにじみは使用しない（単一色背景） */
+.bg-layer{display:none;}
+
+/* ヘッダー（ガラス） */
+.top-stack{position:sticky;top:0;z-index:30;}
+.app-head{
+  display:flex;align-items:center;gap:11px;
+  padding:calc(11px + env(safe-area-inset-top)) 18px 11px;
+  background:var(--glass-strong);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+}
+.top-tabs{display:flex;gap:2px;overflow-x:auto;padding:0 10px;
+  background:var(--glass-strong);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border-bottom:.5px solid var(--hair);box-shadow:inset 0 -.5px 0 rgba(255,255,255,.4);
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;}
+.top-tabs::-webkit-scrollbar{display:none;}
+.tab{flex:0 0 auto;position:relative;background:none;border:none;font-family:inherit;cursor:pointer;white-space:nowrap;
+  padding:12px 13px;font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink2);transition:color .2s;}
+.tab:active{opacity:.6;}
+.tab.active{color:var(--blue);}
+.tab.active::after{content:'';position:absolute;left:13px;right:13px;bottom:0;height:2.5px;border-radius:2px 2px 0 0;background:var(--blue);}
+.app-head .logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--teal));display:flex;align-items:center;justify-content:center;font-size:17px;box-shadow:0 4px 12px rgba(0,122,255,.35),inset 0 1px 0 rgba(255,255,255,.5);}
+.app-head .ttl{font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--ink);}
+.app-head .sub{font-size:11px;color:var(--ink3);font-weight:500;}
+.content{flex:1;position:relative;z-index:1;padding:20px 15px 100px;}
+
+/* 画面遷移 */
+.screen{display:none;}
+.screen.active{display:block;animation:rise .42s cubic-bezier(.22,1,.36,1);}
+@keyframes rise{from{opacity:0;transform:translateY(10px) scale(.99);}to{opacity:1;transform:none;}}
+
+/* ページ見出し（iOS ラージタイトル） */
+.page-head{margin-bottom:18px;}
+.back-link{display:inline-flex;align-items:center;gap:3px;font-size:15px;font-weight:500;color:var(--blue);margin-bottom:10px;cursor:pointer;background:none;border:none;padding:0;font-family:inherit;letter-spacing:-.01em;}
+.page-head h1{font-size:21px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin:0;display:flex;align-items:center;gap:7px;line-height:1.25;}
+.page-head h1 .ico{font-size:20px;}
+.page-head p{font-size:14px;color:var(--ink3);margin:5px 0 0;font-weight:400;letter-spacing:-.01em;}
+
+/* ガラスカード/パネル */
+.card{background:var(--glass-2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--edge);border-radius:var(--r);box-shadow:var(--glass-sh);padding:18px;margin-bottom:15px;}
+.panel{background:var(--glass-2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--edge);border-radius:var(--r);box-shadow:var(--glass-sh);overflow:hidden;margin-bottom:15px;}
+.panel-head{display:flex;align-items:center;gap:9px;padding:15px 18px;border-bottom:.5px solid var(--hair);}
+.panel-head .ico{font-size:17px;}
+.panel-head h2{font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin:0;flex:1;}
+.panel-head .badge{font-size:11px;font-weight:600;color:var(--blue);background:var(--glass-tint);padding:4px 10px;border-radius:999px;}
+.panel-body{padding:18px;}
+
+/* ボタン（カプセル） */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:none;border-radius:999px;font-family:inherit;font-weight:600;letter-spacing:-.01em;cursor:pointer;transition:transform .12s cubic-bezier(.22,1,.36,1),box-shadow .2s,filter .2s;font-size:16px;line-height:1.2;}
+.btn:active{transform:scale(.95);filter:brightness(.97);}
+.btn-primary{background:linear-gradient(180deg,#3d9bff,var(--blue));color:#fff;box-shadow:0 6px 18px rgba(0,122,255,.4),inset 0 1px 0 rgba(255,255,255,.45);}
+.btn-success{background:linear-gradient(180deg,#46d265,var(--green));color:#fff;box-shadow:0 6px 18px rgba(52,199,89,.4),inset 0 1px 0 rgba(255,255,255,.45);}
+.btn-ghost{background:var(--glass);backdrop-filter:var(--blur-lite);-webkit-backdrop-filter:var(--blur-lite);color:var(--ink);box-shadow:var(--glass-sh);}
+.btn-outline{background:var(--glass-tint);color:var(--blue);box-shadow:inset 0 0 0 1px rgba(0,122,255,.3);}
+.btn-danger{background:rgba(255,59,48,.10);color:#e0352a;box-shadow:inset 0 0 0 1px rgba(255,59,48,.34);}
+.pick-list{width:100%;margin:8px 0 4px;display:flex;flex-direction:column;gap:9px;}
+.pick-row{display:flex;align-items:center;gap:12px;padding:11px 13px;border-radius:14px;background:rgba(120,120,128,.06);box-shadow:inset 0 0 0 1px var(--hair);cursor:pointer;text-align:left;transition:background .15s,box-shadow .15s,transform .1s;}
+.pick-row:active{transform:scale(.99);}
+.pick-row input{position:absolute;opacity:0;width:1px;height:1px;margin:0;}
+.pick-check{width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 2px rgba(60,60,67,.26);flex-shrink:0;position:relative;transition:.15s;}
+.pick-av{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--indigo));color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.4);}
+.pick-av.f{background:linear-gradient(135deg,#ff6ba0,var(--pink));}
+.pick-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;}
+.pick-name{font-size:14.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink);display:flex;align-items:center;}
+.pick-rel{font-size:10.5px;font-weight:600;color:var(--ink3);margin-left:8px;background:rgba(120,120,128,.16);border-radius:6px;padding:1px 7px;}
+.pick-sub{font-size:11.5px;color:var(--ink3);}
+.pick-row:has(input:checked){background:rgba(0,122,255,.08);box-shadow:inset 0 0 0 1.5px var(--blue);}
+.pick-row:has(input:checked) .pick-check{background:var(--blue);box-shadow:inset 0 0 0 2px var(--blue);}
+.pick-row:has(input:checked) .pick-check::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;}
+.pick-list.danger .pick-row:has(input:checked){background:rgba(255,59,48,.08);box-shadow:inset 0 0 0 1.5px #e0352a;}
+.pick-list.danger .pick-row:has(input:checked) .pick-check{background:#e0352a;box-shadow:inset 0 0 0 2px #e0352a;}
+.pick-row input:checked ~ .pick-check{background:var(--blue);box-shadow:inset 0 0 0 2px var(--blue);}
+.pick-row input:checked ~ .pick-check::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;}
+.pick-list.danger .pick-row input:checked ~ .pick-check{background:#e0352a;box-shadow:inset 0 0 0 2px #e0352a;}
+.btn[disabled]{background:rgba(120,120,128,.16)!important;color:var(--ink4)!important;box-shadow:none!important;cursor:not-allowed;}
+.btn-block{width:100%;height:52px;}
+
+/* 固定アクションバー（浮遊ガラス） */
+.action-bar{
+  position:fixed;left:50%;transform:translateX(-50%);bottom:14px;width:calc(100% - 24px);max-width:456px;z-index:40;
+  display:none;gap:10px;padding:9px;border-radius:30px;
+  background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:.5px solid var(--edge);box-shadow:var(--float-sh);
+}
+.action-bar.show{display:flex;}
+.action-bar .btn{height:50px;border-radius:25px;}
+.action-bar .btn-back{flex:0 0 116px;}
+.action-bar .btn-next{flex:1 1 auto;}
+
+/* 下部ナビ（浮遊ガラスカプセル） */
+.bottom-nav{
+  position:fixed;bottom:16px;left:50%;transform:translateX(-50%);z-index:35;
+  width:min(384px,calc(100vw - 28px));
+  display:flex;gap:2px;padding:7px 10px;border-radius:30px;justify-content:space-around;
+  background:var(--glass);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);
+  border:.5px solid var(--edge);box-shadow:var(--float-sh);
+}
+.bottom-nav.with-fab{left:max(14px,calc(50vw - 240px + 14px));right:max(80px,calc(50vw - 240px + 80px));transform:none;width:auto;}
+.bottom-nav.hide{display:none;}
+.fac-fab{position:fixed;z-index:36;bottom:21px;right:max(14px,calc(50vw - 240px + 14px));
+  width:52px;height:52px;border-radius:50%;border:none;cursor:pointer;font-size:22px;display:none;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,#3d9bff,var(--blue));color:#fff;box-shadow:0 10px 26px rgba(0,122,255,.45),inset 0 1px 0 rgba(255,255,255,.45);}
+.fac-fab:active{transform:scale(.93);}
+.nav-item{flex:1;background:none;border:none;font-family:inherit;cursor:pointer;padding:7px 8px;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--ink3);transition:background .2s,color .2s;}
+.nav-item .ni-ico{font-size:20px;line-height:1;}
+.nav-item .ni-label{font-size:10px;font-weight:600;letter-spacing:-.01em;}
+.nav-item.active{color:var(--blue);background:rgba(0,122,255,.13);}
+
+/* ホーム */
+.hero{position:relative;overflow:hidden;border-radius:var(--r);padding:24px 20px;margin-bottom:16px;color:#fff;
+  background:linear-gradient(135deg,var(--blue) 0%,var(--indigo) 55%,var(--teal) 100%);
+  box-shadow:0 12px 34px rgba(0,90,200,.32),inset 0 1px 0 rgba(255,255,255,.35);}
+.hero::after{content:'';position:absolute;width:160px;height:160px;border-radius:50%;background:rgba(255,255,255,.22);filter:blur(20px);top:-50px;right:-30px;}
+.hero h2{font-size:20px;font-weight:700;letter-spacing:-.02em;margin:0 0 7px;position:relative;}
+.hero p{font-size:13.5px;opacity:.92;margin:0;position:relative;line-height:1.6;}
+.home-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px;}
+.home-tile{background:var(--glass-2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--edge);border-radius:var(--r-md);box-shadow:var(--glass-sh);padding:18px 15px;text-align:left;cursor:pointer;font-family:inherit;transition:transform .12s;}
+.home-tile:active{transform:scale(.97);}
+.home-tile .ht-ico{font-size:27px;}
+.home-tile .ht-ttl{font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin-top:9px;}
+.home-tile .ht-desc{font-size:12px;color:var(--ink3);margin-top:2px;}
+
+/* 施設 */
+.facility{display:flex;gap:13px;align-items:flex-start;cursor:pointer;transition:transform .12s;}
+.facility:active{transform:scale(.99);}
+.facility-thumb{width:58px;height:58px;border-radius:16px;background:linear-gradient(135deg,#eaf4ff,#e6fbff);display:flex;align-items:center;justify-content:center;font-size:27px;flex-shrink:0;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7);}
+.facility-info h3{font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--ink);margin:0 0 3px;}
+.facility-info .meta{font-size:12.5px;color:var(--ink3);margin:0 0 7px;}
+.facility-info .tags{display:flex;flex-wrap:wrap;gap:6px;}
+.tag{font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;background:rgba(120,120,128,.12);color:var(--ink2);}
+.tag.p{background:var(--glass-tint);color:var(--blue);}
+
+/* 選択行 */
+.opt-row{display:flex;align-items:center;gap:13px;padding:15px 16px;border:.5px solid var(--edge);border-radius:var(--r-sm);margin-bottom:11px;cursor:pointer;background:var(--glass-2);backdrop-filter:var(--blur-lite);-webkit-backdrop-filter:var(--blur-lite);box-shadow:var(--glass-sh);transition:transform .12s,box-shadow .2s;}
+.opt-row:active{transform:scale(.99);}
+.opt-row.sel{background:var(--glass-tint);box-shadow:inset 0 0 0 1.5px var(--blue),var(--glass-sh);}
+.opt-row .or-radio{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(60,60,67,.25);flex-shrink:0;position:relative;}
+.opt-row.sel .or-radio{box-shadow:inset 0 0 0 2px var(--blue);}
+.opt-row.sel .or-radio::after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--blue);}
+.opt-row .or-text{flex:1;}
+.opt-row .or-ttl{font-size:15px;font-weight:500;letter-spacing:-.02em;color:var(--ink);}
+.opt-row .or-desc{font-size:12px;color:var(--ink3);margin-top:2px;}
+.opt-row .or-price{font-size:14px;font-weight:600;color:var(--blue);}
+.opt-row.check .or-radio{border-radius:7px;}
+.opt-row.check.sel .or-radio::after{border-radius:2px;inset:5px;}
+
+/* 日時 */
+.cand-block{margin-bottom:14px;}
+.cand-label{font-size:13px;font-weight:600;letter-spacing:-.02em;color:var(--ink2);margin-bottom:7px;}
+.cand-input{display:flex;gap:8px;}
+.cand-input select{flex:1;padding:13px 12px;border:none;border-radius:14px;font-family:inherit;font-size:15px;color:var(--ink);background:rgba(120,120,128,.1);-webkit-appearance:none;appearance:none;}
+
+/* フォーム */
+.field{margin-bottom:15px;}
+.field label{display:block;font-size:13px;font-weight:600;letter-spacing:-.02em;color:var(--ink2);margin-bottom:6px;}
+.field input,.field select,.field textarea{width:100%;padding:13px 14px;border:none;border-radius:14px;font-family:inherit;font-size:16px;color:var(--ink);background:rgba(120,120,128,.1);transition:box-shadow .2s,background .2s;}
+.field input:focus,.field textarea:focus,.field select:focus{outline:none;background:#fff;box-shadow:0 0 0 3.5px rgba(0,122,255,.22);}
+.field input[readonly]{background:rgba(120,120,128,.06);color:var(--ink2);}
+.field textarea{resize:vertical;min-height:96px;line-height:1.6;}
+.zip-row{display:flex;gap:9px;}
+.zip-row input{flex:1;}
+.zip-row .btn{flex:0 0 auto;height:auto;padding:0 18px;font-size:14px;}
+.chk-list{display:flex;flex-wrap:wrap;gap:9px;}
+.chk{display:flex;align-items:center;gap:7px;font-size:14px;font-weight:500;letter-spacing:-.01em;color:var(--ink2);background:rgba(120,120,128,.1);border-radius:999px;padding:9px 14px;cursor:pointer;transition:background .2s,color .2s,box-shadow .2s;}
+.chk input{width:17px;height:17px;accent-color:var(--blue);}
+.chk.on{background:var(--glass-tint);color:var(--blue);box-shadow:inset 0 0 0 1px rgba(0,122,255,.35);}
+.ro-grid{display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font-size:15px;}
+.ro-grid dt{color:var(--ink3);font-weight:500;white-space:nowrap;}
+.ro-grid dd{margin:0;color:var(--ink);font-weight:600;letter-spacing:-.01em;}
+.agree-row{display:flex;gap:11px;align-items:flex-start;padding:13px 0;border-bottom:.5px solid var(--hair);font-size:14px;color:var(--ink2);}
+.agree-row:last-child{border-bottom:none;}
+.agree-row input{width:20px;height:20px;margin-top:0;accent-color:var(--blue);flex-shrink:0;}
+
+/* 注記 */
+.notice{display:flex;gap:10px;background:var(--glass-tint);border-radius:var(--r-sm);padding:14px 15px;font-size:13px;color:var(--ink2);line-height:1.6;}
+
+/* ===== 予約フロー共通 ===== */
+.sec-label{font-size:13px;font-weight:700;letter-spacing:-.01em;color:var(--ink2);margin:18px 2px 10px;display:flex;align-items:center;gap:8px;}
+.tag-opt{font-size:10.5px;font-weight:700;color:var(--ink3);background:rgba(120,120,128,.14);padding:2px 8px;border-radius:6px;}
+.req-badge{font-size:10px;font-weight:700;color:#fff;background:var(--red);padding:2px 7px;border-radius:5px;letter-spacing:.02em;}
+.field-note{display:block;font-size:11.5px;color:var(--ink3);margin-top:6px;line-height:1.5;}
+
+/* 受診コースカード（胃部検査） */
+.course-card{background:#fff;border-radius:var(--r-sm);box-shadow:0 2px 10px rgba(20,40,90,.07);padding:15px 16px;}
+.cc-fac{font-size:12.5px;color:var(--ink3);}
+.cc-course{font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin:3px 0 8px;}
+.cc-price{font-size:13px;color:var(--ink2);}
+.cc-price b{font-size:18px;color:var(--teal);margin-left:4px;}
+
+/* 胃部検査ラジオ */
+.gr-row{display:flex;align-items:flex-start;gap:13px;padding:15px 16px;background:#fff;border-radius:var(--r-sm);box-shadow:0 2px 8px rgba(20,40,90,.06);margin-bottom:11px;cursor:pointer;border:2px solid transparent;transition:border-color .15s,box-shadow .2s;}
+.gr-row:active{transform:scale(.995);}
+.gr-row.sel{border-color:var(--blue);box-shadow:0 4px 14px rgba(0,122,255,.16);}
+.gr-radio{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(60,60,67,.28);flex-shrink:0;position:relative;margin-top:1px;}
+.gr-row.sel .gr-radio{box-shadow:inset 0 0 0 2px var(--blue);}
+.gr-row.sel .gr-radio::after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--blue);}
+.gr-text{flex:1;}
+.gr-ttl{font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--ink);}
+.gr-desc{display:block;font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.5;}
+.gr-price{font-size:14px;font-weight:700;flex-shrink:0;margin-top:1px;}
+.gr-price.plus{color:var(--red);}
+.gr-price.zero{color:var(--ink3);}
+.sed-row{display:flex;align-items:flex-start;gap:13px;padding:15px 16px;background:rgba(120,120,128,.06);border:1px dashed rgba(60,60,67,.25);border-radius:var(--r-sm);margin-top:4px;cursor:pointer;}
+.sed-row.on{background:var(--glass-tint);border-style:solid;border-color:rgba(0,122,255,.4);}
+.sed-row input{width:21px;height:21px;accent-color:var(--blue);flex-shrink:0;margin-top:1px;}
+.sed-text{flex:1;}
+.sed-ttl{font-size:14.5px;font-weight:700;color:var(--ink2);}
+.sed-row.on .sed-ttl{color:var(--ink);}
+.sed-desc{display:block;font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.5;}
+
+/* 希望日時カレンダー */
+.dt-reqhead{display:flex;align-items:center;justify-content:space-between;margin:4px 2px 12px;font-size:14px;font-weight:700;color:var(--ink);}
+.dt-reqhead .req-badge{margin-left:7px;}
+.dt-reqnote{font-size:11.5px;font-weight:600;color:var(--ink3);}
+.dt-tabs{display:flex;gap:8px;margin-bottom:14px;}
+.dt-tab{flex:1;border:2px solid transparent;background:rgba(120,120,128,.1);border-radius:14px;padding:10px 6px;cursor:pointer;font-family:inherit;text-align:center;}
+.dt-tab.active{background:#fff;border-color:var(--red);box-shadow:0 3px 10px rgba(255,59,48,.12);animation:dtTabPulse 1.3s ease-in-out infinite;}
+@keyframes dtTabPulse{0%,100%{box-shadow:0 0 0 0 rgba(255,59,48,.5);}50%{box-shadow:0 0 0 5px rgba(255,59,48,0);}}
+.dt-tab.done{background:#fff;}
+.dt-tab-ttl{display:block;font-size:13px;font-weight:700;color:var(--ink2);}
+.dt-tab.active .dt-tab-ttl{color:var(--red);}
+.dt-tab-val{display:block;font-size:11px;color:var(--ink3);margin-top:3px;}
+.dt-tab.done .dt-tab-val{color:var(--blue);font-weight:700;}
+.dt-cal{padding:15px 14px;}
+.dt-cal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.dch-ttl{font-size:14px;font-weight:700;color:var(--ink);}
+.dch-ttl span{color:var(--ink3);font-weight:600;font-size:12.5px;}
+.dt-nav{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--ink2);}
+.dt-nav button{width:30px;height:30px;border:none;border-radius:9px;background:rgba(120,120,128,.12);font-size:16px;cursor:pointer;color:var(--ink2);}
+.dt-weekrow,.dt-grid{display:grid;grid-template-columns:repeat(7,1fr);}
+.dt-weekrow{margin-bottom:4px;}
+.dt-weekrow span{text-align:center;font-size:11px;font-weight:700;color:var(--ink3);padding:4px 0;}
+.dt-weekrow .sun{color:var(--red);}
+.dt-weekrow .sat{color:var(--blue);}
+.dt-cell{aspect-ratio:1/1;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:11px;position:relative;}
+.dt-cell .dt-d,.dt-cell .dt-mk{position:relative;z-index:1;}
+.dt-cell.empty{visibility:hidden;}
+.dt-d{font-size:14px;font-weight:600;color:var(--ink);}
+.dt-cell.sun .dt-d{color:var(--red);}
+.dt-cell.sat .dt-d{color:var(--blue);}
+.dt-mk{font-size:13px;font-weight:700;margin-top:1px;}
+.dt-cell.ok{cursor:pointer;}
+.dt-cell.ok .dt-mk{color:var(--green);}
+.dt-cell.full .dt-mk{color:#c7c7cc;}
+.dt-cell.none .dt-d{color:#c7c7cc;}
+.dt-cell.none .dt-mk{color:#d8d8dc;}
+.dt-cell.ok:active{background:rgba(0,122,255,.08);}
+.dt-cell.picked{background:transparent;}
+.dt-cell.picked::before{content:'';position:absolute;inset:7px 10px;background:var(--blue);border-radius:12px;z-index:0;}
+.dt-cell.picked .dt-d,.dt-cell.picked .dt-mk{color:#fff;}
+.dt-legend{display:flex;gap:16px;justify-content:center;margin-top:12px;font-size:11.5px;color:var(--ink3);}
+.dt-legend i.lg{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:middle;}
+.dt-legend i.ok{background:var(--green);}
+.dt-legend i.full{background:#c7c7cc;}
+.dt-legend i.none{background:#e0e0e4;}
+.dt-list-head{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:12px;}
+.dt-list-head .sub{font-size:12px;color:var(--ink3);font-weight:600;}
+.dtl-row{display:flex;align-items:center;gap:11px;padding:11px 12px;border:1px solid var(--hair);border-radius:12px;margin-bottom:9px;}
+.dtl-row.done{border-color:rgba(0,122,255,.35);background:var(--glass-tint);}
+.dtl-badge{font-size:11px;font-weight:700;color:#fff;background:#c7c7cc;padding:3px 9px;border-radius:6px;flex-shrink:0;}
+.dtl-row:nth-child(1) .dtl-badge{background:var(--red);}
+.dtl-val{font-size:13.5px;font-weight:600;color:var(--ink3);}
+.dtl-row.done .dtl-val{color:var(--ink);}
+.dt-note{font-size:11.5px;color:var(--ink3);line-height:1.6;margin:6px 2px 0;}
+#screen-datetime .notice{margin-bottom:15px;}
+.dt-cell.temp::before{content:'';position:absolute;inset:7px 10px;border-radius:12px;z-index:0;box-shadow:inset 0 0 0 2px var(--blue);}
+.dt-cell.used{opacity:.45;}
+/* 希望日時リストの余白 */
+.dt-list-panel{padding:16px;}
+.dt-list-panel .dt-list-head{margin-bottom:13px;}
+.dtl-row{display:flex;align-items:center;gap:12px;padding:14px 15px;border:1px solid var(--hair);border-radius:12px;margin-bottom:10px;}
+.dtl-row .dtl-val{line-height:1.5;}
+/* 時間帯選択 */
+.dt-time{padding:15px 14px;}
+.dt-time-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;}
+.dt-time-head .ts-date{color:var(--ink3);font-weight:600;font-size:12.5px;}
+.dt-time-close{width:28px;height:28px;border:none;border-radius:8px;background:rgba(120,120,128,.12);color:var(--ink3);font-size:13px;cursor:pointer;}
+.ts-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.ts-slot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:11px 4px;border:1px solid var(--hair);border-radius:12px;background:#fff;cursor:pointer;transition:border-color .15s,box-shadow .15s;}
+.ts-slot:active{transform:scale(.98);}
+.ts-time{font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--ink);}
+.ts-stat{font-size:11px;font-weight:700;}
+.ts-slot.ok .ts-stat{color:var(--green);}
+.ts-slot.few .ts-stat{color:var(--orange);}
+.ts-slot.full{background:rgba(120,120,128,.08);cursor:default;}
+.ts-slot.full .ts-time{color:#c7c7cc;}
+.ts-slot.full .ts-stat{color:#c7c7cc;}
+.ts-slot.taken{cursor:default;background:rgba(120,120,128,.08);}
+.ts-slot.taken .ts-time{color:var(--ink4);}
+.ts-slot.taken .ts-stat{color:var(--ink4);}
+.ts-slot.sel{border-color:var(--blue);box-shadow:inset 0 0 0 1.5px var(--blue),0 3px 10px rgba(0,122,255,.16);}
+.ts-slot.sel .ts-time{color:var(--blue);}
+
+/* オプション検査 */
+.opt-summary{background:#fff;border-radius:var(--r-sm);box-shadow:0 2px 10px rgba(20,40,90,.07);padding:6px 16px;}
+.os-row{display:flex;gap:12px;padding:11px 0;border-bottom:.5px dashed var(--hair);font-size:13px;}
+.os-row:last-child{border-bottom:none;}
+.os-row.top{align-items:flex-start;}
+.os-row .k{flex:0 0 64px;color:var(--ink3);font-weight:600;}
+.os-row .v{flex:1;color:var(--ink);font-weight:700;letter-spacing:-.01em;line-height:1.6;}
+.opt-lead{font-size:12.5px;color:var(--ink3);line-height:1.6;margin:0 2px 12px;}
+.ao-row{display:flex;align-items:flex-start;gap:12px;background:#fff;border-radius:var(--r-sm);box-shadow:0 2px 8px rgba(20,40,90,.06);padding:14px 15px;margin-bottom:10px;cursor:pointer;border:2px solid transparent;transition:border-color .15s;}
+.ao-row.hoken{background:#f1fbf4;}
+.ao-row.on{border-color:var(--green);background:#eafaf0;}
+.ao-row.disabled{opacity:.55;cursor:default;}
+.ao-check{width:22px;height:22px;border-radius:7px;box-shadow:inset 0 0 0 2px rgba(60,60,67,.28);flex-shrink:0;position:relative;margin-top:1px;background:#fff;}
+.ao-row.on .ao-check{background:var(--green);box-shadow:inset 0 0 0 2px var(--green);}
+.ao-row.on .ao-check::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:800;}
+.ao-text{flex:1;}
+.ao-ttl{font-size:14.5px;font-weight:700;letter-spacing:-.01em;color:var(--ink);display:flex;align-items:center;gap:7px;flex-wrap:wrap;}
+.ao-desc{display:block;font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.5;}
+.ao-price{display:block;margin-top:5px;font-size:13px;font-weight:700;}
+.ao-hoken{font-size:10px;font-weight:700;color:#fff;background:var(--green);padding:2px 8px;border-radius:6px;}
+.ao-block{font-size:10px;font-weight:700;color:var(--pink);background:rgba(255,55,95,.12);padding:2px 8px;border-radius:6px;}
+.ao-orig{color:var(--ink4);text-decoration:line-through;margin-right:8px;font-weight:600;}
+.ao-zero{color:var(--green);}
+.ao-plus{color:var(--red);}
+.pay-bar{display:flex;align-items:center;justify-content:space-between;background:#fff;border-radius:var(--r-sm);box-shadow:0 4px 16px rgba(20,40,90,.1);padding:16px 18px;margin-top:16px;}
+.pb-label{font-size:13.5px;font-weight:700;color:var(--ink2);}
+.pb-amt{font-size:14px;color:var(--ink2);}
+.pb-amt b{font-size:26px;font-weight:800;letter-spacing:-.02em;color:var(--red);margin-right:2px;}
+.pb-tax{font-size:11.5px;color:var(--ink3);margin-left:4px;}
+
+/* 情報入力 */
+.form-intro{font-size:12.5px;color:var(--ink3);line-height:1.7;margin:0 0 10px;}
+.more-toggle{border:none;background:none;color:var(--blue);font-weight:700;font-size:13px;font-family:inherit;cursor:pointer;padding:0;float:right;margin-top:-30px;}
+.person-card{background:rgba(120,120,128,.05);border-radius:14px;padding:14px;margin:8px 0 16px;clear:both;}
+.pc-head{display:flex;align-items:center;gap:11px;}
+.pc-avatar{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--blue),var(--teal));color:#fff;font-size:16px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.pc-name{font-size:15.5px;font-weight:700;letter-spacing:-.01em;color:var(--ink);}
+.pc-rel{font-size:10.5px;font-weight:700;color:var(--blue);background:var(--glass-tint);padding:2px 7px;border-radius:5px;margin-left:5px;}
+.pc-sub{font-size:12px;color:var(--ink3);margin-top:2px;}
+.person-more{margin-top:12px;padding-top:12px;border-top:.5px solid var(--hair);}
+.pc-row{display:flex;gap:12px;padding:5px 0;font-size:12.5px;}
+.pc-row .k{flex:0 0 80px;color:var(--ink3);font-weight:600;}
+.pc-row .v{color:var(--ink);font-weight:600;}
+.chk-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+.chk-grid .chk{border-radius:12px;background:#fff;box-shadow:inset 0 0 0 1px var(--hair);justify-content:flex-start;}
+.chk-grid .chk.on{box-shadow:inset 0 0 0 1.5px var(--blue);}
+.agree-row .lk{color:var(--blue);font-weight:700;}
+.agree-ok{display:flex;align-items:center;gap:9px;background:#eafaf0;border:1px solid rgba(52,199,89,.4);border-radius:12px;padding:13px 14px;margin-top:14px;font-size:13px;font-weight:700;color:#1b7a3d;line-height:1.5;}
+.agree-ok .ao-ico{font-size:16px;}
+
+.notice.warn{background:rgba(255,159,10,.13);}
+.notice .ni{font-size:16px;}
+.edit-banner{display:flex;align-items:center;gap:11px;background:rgba(255,159,10,.14);border-radius:var(--r-sm);padding:13px 15px;margin-bottom:15px;box-shadow:inset 0 0 0 .5px rgba(255,159,10,.3);}
+.edit-banner .eb-ico{font-size:18px;}
+.edit-banner b{font-size:14px;color:#a96a00;display:block;letter-spacing:-.02em;}
+.edit-banner span{font-size:12px;color:var(--ink3);}
+
+/* 履歴 */
+.hist-group-title{font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin:20px 4px 12px;display:flex;align-items:center;gap:8px;}
+.hist-group-title .cnt{font-size:11px;font-weight:600;color:var(--blue);background:var(--glass-tint);padding:2px 9px;border-radius:999px;}
+.rh-card{background:var(--glass-2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--edge);border-radius:var(--r-md);box-shadow:var(--glass-sh);padding:16px;margin:0 0 13px;}
+.rh-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:9px;}
+.rh-status{font-size:11.5px;font-weight:600;padding:4px 11px;border-radius:999px;white-space:nowrap;letter-spacing:-.01em;}
+.rh-status.pending{background:rgba(255,159,10,.16);color:#b87400;}
+.rh-status.confirmed{background:rgba(52,199,89,.16);color:#1a8a3e;}
+.rh-status.completed,.rh-status.cancelled{background:rgba(120,120,128,.14);color:var(--ink3);}
+.rh-no{font-size:11px;color:var(--ink4);font-weight:500;text-align:right;padding-top:3px;}
+.rh-date{font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin-bottom:4px;}
+.rh-date .hl{color:var(--blue);}
+.rh-desc{font-size:13px;color:var(--ink2);margin-bottom:2px;}
+.rh-price{font-size:13px;color:var(--ink3);font-weight:500;margin-bottom:13px;}
+.rh-foot{display:flex;gap:10px;}
+.rh-foot .btn{flex:1;height:42px;font-size:14px;}
+.empty{text-align:center;color:var(--ink4);font-size:14px;padding:30px 10px;}
+
+/* 変更選択 */
+.ch-summary{background:var(--glass-2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--edge);border-radius:var(--r-md);box-shadow:var(--glass-sh);padding:15px 17px;margin-bottom:18px;font-size:14px;}
+.ch-summary .row{display:flex;gap:10px;margin-bottom:6px;}
+.ch-summary .row:last-child{margin-bottom:0;}
+.ch-summary .k{color:var(--ink3);font-weight:500;flex:0 0 68px;}
+.ch-summary .v{color:var(--ink);font-weight:600;letter-spacing:-.01em;}
+.ch-option{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--glass-2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--edge);border-radius:var(--r-md);box-shadow:var(--glass-sh);padding:16px;margin-bottom:12px;cursor:pointer;font-family:inherit;transition:transform .12s;}
+.ch-option:active{transform:scale(.98);}
+.ch-option .co-ico{font-size:24px;width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#eaf4ff,#e6fbff);display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7);}
+.ch-option .co-text{flex:1;}
+.ch-option .co-ttl{font-size:16px;font-weight:600;letter-spacing:-.02em;color:var(--ink);}
+.ch-option .co-desc{font-size:12.5px;color:var(--ink3);margin-top:3px;line-height:1.45;}
+.ch-option .co-arrow{color:var(--ink4);font-size:22px;font-weight:400;}
+
+/* 確認/詳細 */
+.dsec{margin-bottom:18px;}
+.dsec-title{font-size:13px;font-weight:600;letter-spacing:-.02em;color:var(--ink3);margin-bottom:9px;display:flex;align-items:center;gap:6px;text-transform:none;}
+.drow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:.5px solid var(--hair);font-size:15px;}
+.drow:last-child{border-bottom:none;}
+.drow .k{color:var(--ink3);font-weight:500;flex-shrink:0;}
+.drow .v{color:var(--ink);font-weight:600;letter-spacing:-.01em;text-align:right;}
+.price-box{background:rgba(120,120,128,.08);border-radius:var(--r-sm);padding:14px 16px;}
+.price-box .pr{display:flex;justify-content:space-between;font-size:14px;padding:4px 0;color:var(--ink2);}
+.price-box .pr.total{border-top:.5px solid var(--hair);margin-top:7px;padding-top:9px;font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--ink);}
+.price-box .strike{text-decoration:line-through;color:var(--ink4);}
+.price-box .minus{color:var(--green);font-weight:600;}
+
+/* 完了 */
+.done-hero{position:relative;overflow:hidden;color:#fff;border-radius:var(--r);padding:30px 22px;text-align:center;margin-bottom:16px;
+  background:linear-gradient(135deg,var(--green) 0%,#1aa64b 100%);box-shadow:0 14px 38px rgba(52,199,89,.36),inset 0 1px 0 rgba(255,255,255,.4);}
+.done-hero::after{content:'';position:absolute;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.2);filter:blur(24px);top:-60px;right:-40px;}
+.done-hero .dh-ico{width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.24);display:flex;align-items:center;justify-content:center;font-size:36px;margin:0 auto 14px;position:relative;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);}
+.done-hero h2{font-size:21px;font-weight:700;letter-spacing:-.02em;margin:0 0 12px;position:relative;}
+.done-hero .receipt{display:inline-flex;flex-direction:column;gap:2px;background:rgba(255,255,255,.2);border-radius:14px;padding:9px 20px;position:relative;backdrop-filter:blur(4px);}
+.done-hero .receipt .lbl{font-size:11px;opacity:.9;}
+.done-hero .receipt .no{font-size:16px;font-weight:700;letter-spacing:.02em;}
+.done-actions{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));width:min(420px,calc(100% - 32px));z-index:40;display:none;gap:10px;}
+.done-actions.show{display:flex;}
+#screen-done{padding-bottom:96px;}
+#screen-change{padding-bottom:96px;}
+#screen-change-done{padding-bottom:96px;}
+#screen-notification-detail{padding-bottom:96px;}
+
+/* お知らせ */
+.news-item{display:flex;flex-wrap:wrap;align-items:center;gap:9px;padding:15px 4px;border-bottom:.5px solid var(--hair);cursor:pointer;}
+.news-item:last-child{border-bottom:none;}
+.news-date{font-size:12px;color:var(--ink4);font-weight:500;}
+.news-tag{font-size:11px;font-weight:600;padding:3px 10px;border-radius:999px;letter-spacing:-.01em;}
+.news-tag.important{background:rgba(255,55,95,.14);color:#d61e48;}
+.news-tag.info{background:var(--glass-tint);color:var(--blue);}
+.news-tag.update{background:rgba(52,199,89,.16);color:#1a8a3e;}
+.news-text{font-size:14px;font-weight:500;letter-spacing:-.01em;color:var(--ink);flex:1 1 100%;}
+.ndet-body{font-size:15px;color:var(--ink);line-height:1.85;}
+.ndet-body h3{font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin:18px 0 7px;}
+.ndet-body p{margin:0 0 13px;}
+.ndet-body ul{margin:9px 0 13px 20px;}
+.ndet-body li{margin-bottom:6px;}
+
+.faq-q{background:var(--glass-2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--edge);border-radius:var(--r-sm);margin-bottom:10px;box-shadow:var(--glass-sh);overflow:hidden;}
+.faq-q summary{padding:15px 17px;font-size:15px;font-weight:500;letter-spacing:-.01em;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:10px;}
+.faq-q summary::-webkit-details-marker{display:none;}
+.faq-q summary::after{content:'＋';color:var(--blue);font-weight:600;}
+.faq-q[open] summary::after{content:'－';}
+.faq-q .ans{padding:0 17px 15px;font-size:13.5px;color:var(--ink2);line-height:1.7;}
+
+/* ===== ログイン ===== */
+.login-wrap{min-height:calc(100vh - 30px);display:flex;flex-direction:column;justify-content:center;padding:18px 4px 24px;}
+.login-brand{text-align:center;margin-bottom:18px;}
+.login-logo{width:64px;height:64px;border-radius:19px;margin:0 auto 12px;display:flex;align-items:center;justify-content:center;font-size:34px;
+  background:linear-gradient(135deg,var(--blue),var(--teal));box-shadow:0 14px 36px rgba(0,122,255,.4),inset 0 1px 0 rgba(255,255,255,.5);}
+.login-brand h1{font-size:26px;font-weight:700;letter-spacing:-.03em;margin:0;color:var(--ink);}
+.login-brand p{font-size:13px;color:var(--ink3);margin:4px 0 0;}
+.login-card{background:var(--glass-strong);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--edge);border-radius:var(--r);box-shadow:var(--float-sh);padding:20px 18px;}
+.login-lead{font-size:13.5px;color:var(--ink2);font-weight:600;letter-spacing:-.01em;margin-bottom:16px;}
+.field-row{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:6px;}
+.field-row label{margin-bottom:0;}
+.login-link{font-size:12.5px;font-weight:600;color:var(--blue);cursor:pointer;white-space:nowrap;}
+.hokensho-row{display:flex;align-items:center;gap:8px;}
+.hokensho-row input{flex:1;text-align:center;}
+.hr-sep{color:var(--ink3);font-weight:700;}
+.seg{display:flex;gap:6px;background:rgba(120,120,128,.1);border-radius:14px;padding:4px;}
+.seg-btn{flex:1;border:none;background:none;font-family:inherit;cursor:pointer;padding:11px 0;border-radius:11px;font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--ink2);transition:background .2s,color .2s,box-shadow .2s;}
+.seg-btn.active{background:linear-gradient(180deg,#3d9bff,var(--blue));color:#fff;box-shadow:0 4px 12px rgba(0,122,255,.35);}
+.seg-btn.active[data-g="female"]{background:linear-gradient(180deg,#ff6ba0,var(--pink));box-shadow:0 4px 12px rgba(255,55,95,.35);}
+.login-help{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font-family:inherit;margin-top:14px;
+  background:var(--glass-2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--edge);border-radius:var(--r-md);box-shadow:var(--glass-sh);padding:14px 15px;}
+.login-help:active{transform:scale(.99);}
+.login-help .lh-ico{width:42px;height:42px;border-radius:12px;background:linear-gradient(135deg,#eaf4ff,#e6fbff);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.7);}
+.login-help .lh-text{flex:1;}
+.login-help .lh-ttl{font-size:13.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.4;}
+.login-help .lh-sub{font-size:11.5px;color:var(--ink3);margin-top:2px;}
+.login-help .lh-arrow{color:var(--ink4);font-size:20px;}
+.login-foot{text-align:center;margin-top:20px;}
+.lf-links{font-size:12.5px;}
+.lf-links span{color:var(--blue);font-weight:600;cursor:pointer;}
+.lf-links .lf-dot{color:var(--ink4);font-weight:400;margin:0 6px;cursor:default;}
+.lf-copy{font-size:11px;color:var(--ink4);margin-top:8px;}
+
+/* ===== ハンバーガー ===== */
+.hamburger{margin-left:auto;width:42px;height:42px;border-radius:13px;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4.5px;
+  background:var(--glass);backdrop-filter:var(--blur-lite);-webkit-backdrop-filter:var(--blur-lite);box-shadow:inset 0 0 0 .5px var(--edge);}
+.hamburger span{width:18px;height:2px;border-radius:2px;background:var(--ink2);display:block;}
+.hamburger:active{transform:scale(.93);}
+
+/* ===== ドロワーメニュー ===== */
+.menu-overlay{position:fixed;left:50%;transform:translateX(-50%);top:0;bottom:0;width:100%;max-width:480px;z-index:60;background:rgba(20,30,50,.28);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.menu-overlay.show{opacity:1;pointer-events:auto;}
+.menu-drawer{position:fixed;right:max(0px,calc(50% - 240px));top:0;height:100%;width:80%;max-width:312px;z-index:61;
+  background:var(--glass-strong);backdrop-filter:saturate(180%) blur(28px);-webkit-backdrop-filter:saturate(180%) blur(28px);
+  border-left:.5px solid var(--edge);box-shadow:-16px 0 50px rgba(20,40,90,.25);
+  transform:translateX(105%);transition:transform .36s cubic-bezier(.22,1,.36,1);
+  display:flex;flex-direction:column;padding:calc(16px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));}
+.menu-drawer.show{transform:translateX(0);}
+.menu-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding-bottom:16px;border-bottom:.5px solid var(--hair);margin-bottom:12px;}
+.menu-user{display:flex;align-items:center;gap:11px;}
+.menu-avatar{width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--indigo));color:#fff;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.4);}
+.menu-name{font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--ink);}
+.menu-id{font-size:12px;color:var(--ink3);margin-top:1px;}
+.menu-close{width:34px;height:34px;border-radius:50%;border:none;background:rgba(120,120,128,.14);color:var(--ink2);font-size:15px;cursor:pointer;flex-shrink:0;}
+.menu-list{flex:1;display:flex;flex-direction:column;gap:2px;}
+.menu-item{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:none;border:none;font-family:inherit;cursor:pointer;
+  padding:14px 12px;border-radius:14px;font-size:16px;font-weight:500;letter-spacing:-.02em;color:var(--ink);transition:background .2s;}
+.menu-item:active{background:rgba(0,122,255,.1);}
+.menu-item .mi-ico{font-size:20px;width:24px;text-align:center;}
+.menu-item .mi-arrow{margin-left:auto;color:var(--ink4);font-size:20px;}
+.menu-logout{margin-top:10px;width:100%;height:50px;border:none;border-radius:25px;cursor:pointer;font-family:inherit;font-size:16px;font-weight:600;letter-spacing:-.01em;
+  background:rgba(255,59,48,.12);color:var(--red);}
+.menu-logout:active{transform:scale(.97);}
+
+/* ===== 検索ボックス（虫眼鏡） ===== */
+.search-box{display:flex;align-items:center;gap:9px;padding:0 14px;margin-bottom:15px;border-radius:16px;height:46px;
+  background:var(--glass-2);backdrop-filter:var(--blur-lite);-webkit-backdrop-filter:var(--blur-lite);border:.5px solid var(--edge);box-shadow:var(--glass-sh);}
+.search-box .search-ico{font-size:16px;opacity:.6;}
+.search-box input{flex:1;border:none;background:none;outline:none;font-family:inherit;font-size:16px;letter-spacing:-.01em;color:var(--ink);-webkit-appearance:none;appearance:none;}
+.search-box input::placeholder{color:var(--ink4);}
+.search-box input::-webkit-search-cancel-button{display:none;}
+.search-clear{width:24px;height:24px;border-radius:50%;border:none;background:rgba(120,120,128,.2);color:#fff;font-size:11px;cursor:pointer;flex-shrink:0;}
+.search-empty{text-align:center;color:var(--ink4);font-size:14px;padding:28px 10px;}
+
+/* ===== 検索条件チップ ===== */
+.fac-filters{display:block;padding:0 2px 14px;margin-bottom:4px;}
+.filt-head{font-size:13px;font-weight:800;letter-spacing:-.01em;color:var(--ink);margin-bottom:9px;}
+.filt-chips{display:flex;align-items:center;gap:8px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px;}
+.filt-chips::-webkit-scrollbar{display:none;}
+.filt-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;letter-spacing:-.01em;color:var(--ink);
+  background:transparent;border:1px solid rgba(60,60,67,.18);box-shadow:none;border-radius:999px;padding:7px 7px 7px 12px;white-space:nowrap;}
+.filt-chip .fc-ic{font-size:14px;}
+.filt-chip button{width:20px;height:20px;border-radius:50%;border:none;background:rgba(120,120,128,.22);color:#fff;font-size:10px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.filt-chip button:active{transform:scale(.9);}
+
+/* ===== 検索ボトムシート ===== */
+.sheet-overlay{position:fixed;left:50%;transform:translateX(-50%);top:0;bottom:0;width:100%;max-width:480px;z-index:62;background:rgba(20,30,50,.32);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.sheet-overlay.show{opacity:1;pointer-events:auto;}
+.search-sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;z-index:63;
+  transform:translateX(-50%) translateY(102%);transition:transform .4s cubic-bezier(.22,1,.36,1);
+  background:var(--glass-strong);backdrop-filter:saturate(180%) blur(28px);-webkit-backdrop-filter:saturate(180%) blur(28px);
+  border-top-left-radius:28px;border-top-right-radius:28px;box-shadow:0 -16px 50px rgba(20,40,90,.28),inset 0 1px 0 var(--edge);
+  padding:8px 18px calc(14px + env(safe-area-inset-bottom));max-height:90vh;overflow-y:auto;}
+.search-sheet.show{transform:translateX(-50%) translateY(0);}
+.sheet-handle{width:40px;height:5px;border-radius:3px;background:rgba(120,120,128,.35);margin:6px auto 14px;}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sheet-head h2{font-size:18px;font-weight:700;letter-spacing:-.02em;margin:0;display:flex;align-items:center;gap:7px;color:var(--ink);}
+.sheet-close{width:34px;height:34px;border-radius:50%;border:none;background:rgba(120,120,128,.14);color:var(--ink2);font-size:15px;cursor:pointer;flex-shrink:0;}
+.search-sheet .field select{
+  -webkit-appearance:none;-moz-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238e8e93' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:12px;padding-right:36px;}
+.sheet-foot{display:flex;gap:10px;margin-top:6px;position:sticky;bottom:0;padding:12px 0 2px;background:none;}
+.sheet-foot .btn{height:52px;}
+.sheet-foot .btn-clear{flex:0 0 96px;color:var(--ink);background:#fff;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 2px 8px rgba(20,40,90,.12),inset 0 0 0 1.5px rgba(60,60,67,.18);}
+.sheet-foot .btn-search{flex:1;background:linear-gradient(180deg,#2f93ff,#0070e0);}
+
+/* ===== 受診可能日フィールド ===== */
+.date-field{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 14px;border:none;border-radius:14px;
+  font-family:inherit;font-size:16px;color:var(--ink);background:rgba(120,120,128,.1);cursor:pointer;text-align:left;}
+.date-field .ph{color:var(--ink4);}
+.date-field .df-ico{font-size:17px;}
+
+/* ===== カレンダー（期間選択モーダル） ===== */
+.cal-overlay{position:fixed;left:50%;transform:translateX(-50%);top:0;bottom:0;width:100%;max-width:480px;z-index:70;background:rgba(20,30,50,.42);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;}
+.cal-overlay.show{opacity:1;pointer-events:auto;}
+.cal-modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-46%) scale(.96);z-index:71;width:min(340px,calc(100vw - 36px));
+  background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(20,40,90,.34);opacity:0;pointer-events:none;transition:opacity .25s,transform .25s cubic-bezier(.22,1,.36,1);}
+.cal-modal.show{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1);}
+.cal-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;color:#fff;
+  background:linear-gradient(135deg,var(--blue),var(--blue-d));}
+.cal-head h2{font-size:15px;font-weight:700;letter-spacing:-.01em;margin:0;display:flex;align-items:center;gap:7px;}
+.cal-close{width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.25);color:#fff;font-size:13px;cursor:pointer;flex-shrink:0;}
+.cal-body{padding:14px 16px 6px;}
+.cal-hint{text-align:center;font-size:13px;font-weight:700;letter-spacing:-.01em;color:var(--blue);margin-bottom:12px;}
+.cal-nav{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.cal-arrow{width:34px;height:34px;border-radius:10px;border:none;background:rgba(120,120,128,.12);color:var(--ink2);font-size:18px;cursor:pointer;}
+.cal-arrow:active{transform:scale(.92);}
+.cal-title{font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--ink);}
+.cal-week{display:grid;grid-template-columns:repeat(7,1fr);text-align:center;font-size:12px;font-weight:600;color:var(--ink3);margin:0 0 4px;}
+.cal-week span{padding:4px 0;}
+.cal-week .sun{color:var(--red);}
+.cal-week .sat{color:var(--blue);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0;}
+.cal-day{position:relative;height:42px;padding:0;margin:0;display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--ink);cursor:pointer;border:none;background:none;font-family:inherit;}
+.cal-day.empty{cursor:default;}
+.cal-day.inrange{background:rgba(0,122,255,.1);}
+.cal-day.inrange.r-start{border-radius:11px 0 0 11px;}
+.cal-day.inrange.r-end{border-radius:0 11px 11px 0;}
+.cal-day .d{width:34px;height:34px;display:flex;align-items:center;justify-content:center;border-radius:11px;position:relative;z-index:1;}
+.cal-day.sel .d{background:var(--blue);color:#fff;font-weight:700;box-shadow:0 4px 12px rgba(0,122,255,.4);}
+.cal-day.sun .d{color:var(--red);}
+.cal-day.sat .d{color:var(--blue);}
+.cal-day.sel .d{color:#fff;}
+.cal-day:active .d{transform:scale(.9);}
+.cal-foot{display:flex;gap:10px;padding:10px 16px calc(14px + env(safe-area-inset-bottom));}
+.cal-foot .btn{height:50px;}
+.cal-foot .btn-clear{flex:0 0 92px;color:var(--ink);background:#fff;box-shadow:0 2px 8px rgba(20,40,90,.12),inset 0 0 0 1.5px rgba(60,60,67,.18);}
+.cal-foot .btn-confirm{flex:1;background:linear-gradient(180deg,#2f93ff,#0070e0);}
+
+/* ===== 被保険者証の見方 ===== */
+.hk-overlay{position:fixed;left:50%;transform:translateX(-50%);top:0;bottom:0;width:100%;max-width:480px;z-index:64;background:rgba(20,30,50,.34);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.hk-overlay.show{opacity:1;pointer-events:auto;}
+.hk-sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;z-index:65;display:flex;flex-direction:column;max-height:92vh;
+  transform:translateX(-50%) translateY(102%);transition:transform .4s cubic-bezier(.22,1,.36,1);
+  background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -16px 50px rgba(20,40,90,.3);overflow:hidden;}
+.hk-sheet.show{transform:translateX(-50%) translateY(0);}
+.hk-head{display:flex;align-items:center;gap:11px;padding:15px 16px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--teal));}
+.hk-head-ico{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.hk-head-txt{flex:1;}
+.hk-ttl{font-size:16px;font-weight:700;letter-spacing:-.01em;}
+.hk-sub{font-size:11px;opacity:.9;margin-top:1px;}
+.hk-close{width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.25);color:#fff;font-size:14px;cursor:pointer;flex-shrink:0;}
+.hk-body{flex:1;overflow-y:auto;padding:16px;-webkit-overflow-scrolling:touch;}
+.hk-lead{font-size:13px;color:var(--ink2);line-height:1.75;margin:0 0 14px;}
+.hk-lead b{color:var(--ink);}
+.hk-card{border:1px solid #dfe4ea;border-radius:12px;padding:12px 12px 10px;margin-bottom:20px;background:#fafbfd;box-shadow:0 2px 8px rgba(20,40,90,.06);}
+.hkc-head{display:flex;justify-content:space-between;align-items:center;font-size:10.5px;font-weight:700;color:var(--ink2);border-bottom:1px solid #e6ebf0;padding-bottom:6px;margin-bottom:12px;}
+.hkc-row{position:relative;display:flex;align-items:center;gap:10px;border:1.5px dashed var(--red);border-radius:9px;padding:9px 10px;margin:0 0 11px 4px;}
+.hkc-badge{position:absolute;left:-9px;top:-9px;width:21px;height:21px;border-radius:50%;background:var(--red);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 5px rgba(224,86,86,.4);}
+.hkc-fields{display:flex;gap:16px;flex-wrap:wrap;}
+.hkc-fields label{font-size:9px;color:var(--ink4);display:block;margin-bottom:1px;}
+.hkc-fields b{font-size:13px;color:var(--ink);letter-spacing:.02em;}
+.hkc-foot{font-size:9px;color:var(--ink4);line-height:1.5;margin-top:2px;}
+.hk-item{display:flex;gap:11px;align-items:flex-start;padding:13px 0;border-top:.5px solid var(--hair);}
+.hk-num{width:24px;height:24px;border-radius:50%;background:var(--red);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;}
+.hk-it-ttl{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin-bottom:3px;}
+.hk-it-desc{font-size:12.5px;color:var(--ink2);line-height:1.65;}
+.hk-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:.5px solid var(--hair);}
+.hk-foot .btn-ghost{background:#fff;box-shadow:inset 0 0 0 1.5px rgba(60,60,67,.18);}
+
+/* ===== お問い合わせフォーム ===== */
+.cf-overlay{position:fixed;left:50%;transform:translateX(-50%);top:0;bottom:0;width:100%;max-width:480px;z-index:66;background:rgba(20,30,50,.34);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.cf-overlay.show{opacity:1;pointer-events:auto;}
+.cf-sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;z-index:67;display:flex;flex-direction:column;max-height:94vh;
+  transform:translateX(-50%) translateY(102%);transition:transform .4s cubic-bezier(.22,1,.36,1);
+  background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -16px 50px rgba(20,40,90,.3);overflow:hidden;}
+.cf-sheet.show{transform:translateX(-50%) translateY(0);}
+.cf-head{display:flex;align-items:center;gap:11px;padding:15px 16px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue-d));}
+.cf-head-ico{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.cf-head-txt{flex:1;}
+.cf-ttl{font-size:16px;font-weight:700;letter-spacing:-.01em;}
+.cf-sub{font-size:11px;opacity:.9;margin-top:1px;}
+.cf-close{width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.25);color:#fff;font-size:14px;cursor:pointer;flex-shrink:0;}
+.cf-body{flex:1;overflow-y:auto;padding:18px 16px 6px;-webkit-overflow-scrolling:touch;}
+.cf-body .field select{-webkit-appearance:none;-moz-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238e8e93' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:12px;padding-right:36px;}
+.cf-agree{display:flex;align-items:center;justify-content:center;gap:9px;margin-top:6px;font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink);cursor:pointer;}
+.cf-agree input{width:20px;height:20px;accent-color:var(--blue);flex-shrink:0;}
+.cf-req{font-size:10px;font-weight:700;color:#fff;background:var(--red);padding:2px 7px;border-radius:5px;}
+.cf-note{font-size:11.5px;color:var(--ink3);line-height:1.6;margin:12px 0 0;}
+.cf-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:.5px solid var(--hair);}
+.cf-foot .btn-primary{background:linear-gradient(180deg,#2f93ff,#0070e0);}
+
+/* ===== 文書モーダル（規約・ポリシー） ===== */
+.doc-overlay{position:fixed;left:50%;transform:translateX(-50%);top:0;bottom:0;width:100%;max-width:480px;z-index:68;background:rgba(20,30,50,.34);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.doc-overlay.show{opacity:1;pointer-events:auto;}
+.doc-sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;z-index:69;display:flex;flex-direction:column;max-height:92vh;
+  transform:translateX(-50%) translateY(102%);transition:transform .4s cubic-bezier(.22,1,.36,1);
+  background:#fff;border-radius:24px 24px 0 0;box-shadow:0 -16px 50px rgba(20,40,90,.3);overflow:hidden;}
+.doc-sheet.show{transform:translateX(-50%) translateY(0);}
+.doc-head{display:flex;align-items:center;gap:11px;padding:15px 16px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue-d));}
+.doc-head-ico{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.doc-head-txt{flex:1;}
+.doc-ttl{font-size:16px;font-weight:700;letter-spacing:-.01em;}
+.doc-sub{font-size:11px;opacity:.9;margin-top:1px;}
+.doc-close{width:32px;height:32px;border-radius:50%;border:none;background:rgba(255,255,255,.25);color:#fff;font-size:14px;cursor:pointer;flex-shrink:0;}
+.doc-body{flex:1;overflow-y:auto;padding:18px 18px 8px;-webkit-overflow-scrolling:touch;font-size:13px;color:var(--ink2);line-height:1.85;}
+.doc-body h3{font-size:14px;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin:18px 0 6px;}
+.doc-body h3:first-child{margin-top:0;}
+.doc-body p{margin:0 0 12px;}
+.doc-body ol,.doc-body ul{margin:6px 0 12px;padding-left:20px;}
+.doc-body li{margin-bottom:5px;}
+.doc-body .doc-rev{font-size:11.5px;color:var(--ink4);margin-top:6px;}
+.doc-foot{display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));border-top:.5px solid var(--hair);}
+.doc-foot .btn{flex:1;height:52px;}
+.doc-foot .btn-primary{background:linear-gradient(180deg,#2f93ff,#0070e0);}
+.doc-foot .btn-ghost{background:#fff;box-shadow:inset 0 0 0 1.5px rgba(60,60,67,.18);}
+
+/* ===== エリア設定 ===== */
+.area-overlay{position:fixed;left:50%;transform:translateX(-50%);top:0;bottom:0;width:100%;max-width:480px;z-index:66;background:rgba(20,30,50,.34);backdrop-filter:blur(2px);opacity:0;pointer-events:none;transition:opacity .3s;}
+.area-overlay.show{opacity:1;pointer-events:auto;}
+.area-sheet{position:fixed;left:50%;bottom:0;width:100%;max-width:480px;z-index:67;display:flex;flex-direction:column;max-height:94vh;
+  transform:translateX(-50%) translateY(102%);transition:transform .4s cubic-bezier(.22,1,.36,1);
+  background:#f2f3f7;border-radius:24px 24px 0 0;box-shadow:0 -16px 50px rgba(20,40,90,.3);overflow:hidden;}
+.area-sheet.show{transform:translateX(-50%) translateY(0);}
+.area-body{flex:1;overflow-y:auto;padding:16px 16px 6px;-webkit-overflow-scrolling:touch;}
+.area-card{background:#fff;border-radius:16px;border-top:3px solid var(--teal);box-shadow:0 2px 10px rgba(20,40,90,.07);padding:16px;margin-top:14px;}
+.area-card-head{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;letter-spacing:-.01em;color:var(--ink);margin-bottom:14px;}
+.area-card-head .ach-ico{font-size:19px;}
+.area-add{width:100%;border:1.5px dashed rgba(0,122,255,.4);background:rgba(0,122,255,.05);color:var(--blue);font-family:inherit;font-size:14px;font-weight:700;letter-spacing:-.01em;border-radius:12px;padding:13px;cursor:pointer;}
+.area-add:active{transform:scale(.99);}
+.area-body .field select{-webkit-appearance:none;-moz-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%238e8e93' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 14px center;background-size:12px;padding-right:36px;}
+.area-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#f2f3f7;border-top:.5px solid var(--hair);}
+.area-foot .btn-primary{background:linear-gradient(180deg,#2f93ff,#0070e0);}
+
+/* ===== 保存完了モーダル（中央） ===== */
+.done-overlay{position:fixed;left:50%;transform:translateX(-50%);top:0;bottom:0;width:100%;max-width:480px;z-index:80;background:rgba(20,30,50,.4);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .25s;}
+.done-overlay.show{opacity:1;pointer-events:auto;}
+.done-modal{position:fixed;left:50%;top:50%;width:calc(100% - 56px);max-width:340px;z-index:81;
+  transform:translate(-50%,-46%) scale(.96);opacity:0;pointer-events:none;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .25s;
+  background:#fff;border-radius:24px;box-shadow:0 24px 60px rgba(20,40,90,.32);padding:28px 22px 22px;text-align:center;}
+.done-modal.show{transform:translate(-50%,-50%) scale(1);opacity:1;pointer-events:auto;}
+.done-modal .dm-ico{width:62px;height:62px;border-radius:50%;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;font-size:32px;background:#eafaf0;box-shadow:inset 0 0 0 1px rgba(52,199,89,.3);}
+.done-modal .dm-ttl{font-size:18px;font-weight:700;letter-spacing:-.02em;color:var(--ink);}
+.done-modal .dm-sub{font-size:13px;color:var(--ink3);line-height:1.6;margin:8px 0 20px;}
+.done-modal .btn-primary{background:linear-gradient(180deg,#2f93ff,#0070e0);}
+.act-modal{padding:0;overflow:hidden;text-align:left;}
+.act-head{display:flex;align-items:center;gap:9px;padding:15px 16px;color:#fff;background:linear-gradient(135deg,var(--blue),var(--blue-d));}
+.act-head h2{flex:1;font-size:16px;font-weight:700;letter-spacing:-.01em;margin:0;color:#fff;}
+.act-close{width:30px;height:30px;border-radius:50%;border:none;background:rgba(255,255,255,.25);color:#fff;font-size:13px;cursor:pointer;flex-shrink:0;}
+.act-body{padding:18px 16px calc(16px + env(safe-area-inset-bottom));}
+.act-body .dm-sub{margin:0 0 16px;text-align:left;}
+
+/* ===== 施設カード（詳細） ===== */
+.fac-card{background:var(--glass-2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--edge);border-radius:var(--r);box-shadow:var(--glass-sh);padding:18px 16px;margin-bottom:16px;}
+.fac-name{display:flex;align-items:center;gap:9px;font-size:17px;font-weight:700;letter-spacing:-.02em;color:var(--ink);line-height:1.35;}
+.fac-name .bar{width:4px;align-self:stretch;min-height:20px;border-radius:2px;background:linear-gradient(var(--blue),var(--teal));flex-shrink:0;}
+.fac-desc{font-size:13px;color:var(--ink2);line-height:1.6;margin:9px 0 13px;}
+.fac-hero{height:150px;border-radius:var(--r-md);display:flex;align-items:center;justify-content:center;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.6),inset 0 2px 8px rgba(255,255,255,.5);margin-bottom:14px;}
+.fac-hero span{font-size:56px;filter:drop-shadow(0 4px 10px rgba(0,80,140,.2));}
+.fac-meta{display:flex;gap:12px;align-items:stretch;margin-bottom:6px;}
+.fac-rows{flex:1;display:flex;flex-direction:column;gap:7px;justify-content:center;}
+.fac-row{font-size:12.5px;color:var(--ink2);letter-spacing:-.01em;}
+.fac-avg{flex:0 0 116px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:2px;
+  background:var(--glass-tint);border-radius:var(--r-sm);padding:10px 8px;box-shadow:inset 0 0 0 .5px rgba(0,122,255,.18);}
+.fac-avg .fav-ico{font-size:17px;}
+.fac-avg .fav-lbl{font-size:10.5px;color:var(--ink3);line-height:1.3;}
+.fac-avg .fav-num{font-size:16px;font-weight:700;letter-spacing:-.02em;color:var(--blue);}
+
+.fac-course{margin-top:14px;padding-top:15px;border-top:.5px solid var(--hair);cursor:pointer;border-radius:12px;transition:background .2s;}
+.fac-course:active{background:rgba(0,122,255,.05);}
+.fc-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+.fc-name{font-size:15.5px;font-weight:700;letter-spacing:-.02em;color:var(--ink);}
+.fc-price{font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;}
+.fc-price span{font-size:12px;font-weight:600;margin-left:1px;}
+.fc-tags{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0;}
+.ftag{font-size:11px;font-weight:600;padding:3px 10px;border-radius:7px;letter-spacing:-.01em;}
+.ftag.blue{background:rgba(0,122,255,.13);color:var(--blue);}
+.ftag.green{background:rgba(52,199,89,.16);color:#1a8a3e;}
+.ftag.orange{background:rgba(255,159,10,.16);color:#b87400;}
+.ftag.pink{background:rgba(255,55,95,.13);color:#d61e48;}
+.ftag.gray{background:rgba(120,120,128,.14);color:var(--ink2);}
+.fc-summary{font-size:12.5px;color:var(--ink2);font-weight:600;letter-spacing:-.01em;margin-bottom:12px;}
+.fc-avail-label{font-size:11px;color:var(--ink3);margin-bottom:7px;display:flex;align-items:center;gap:8px;}
+.swipe-hint{font-size:10.5px;font-weight:600;color:var(--blue);background:var(--glass-tint);padding:2px 9px;border-radius:999px;animation:swipe 1.8s ease-in-out infinite;}
+@keyframes swipe{0%,100%{opacity:.6;}50%{opacity:1;}}
+.fc-avail-wrap{position:relative;}
+.fc-avail{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch;scroll-behavior:smooth;scrollbar-width:none;}
+.fc-avail::-webkit-scrollbar{display:none;}
+.fc-fade{position:absolute;top:0;bottom:12px;width:38px;pointer-events:none;transition:opacity .25s;z-index:2;}
+.fc-fade-l{left:0;background:linear-gradient(to right,rgba(247,250,253,.95),rgba(247,250,253,0));opacity:0;}
+.fc-fade-r{right:0;background:linear-gradient(to left,rgba(247,250,253,.95),rgba(247,250,253,0));}
+.fc-chevron{position:absolute;right:7px;top:24px;width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:20px;font-weight:700;color:var(--blue);background:var(--glass-strong);box-shadow:0 3px 10px rgba(0,80,160,.25),inset 0 0 0 .5px var(--edge);
+  pointer-events:none;z-index:3;animation:chevbob 1.1s ease-in-out infinite;transition:opacity .25s;}
+@keyframes chevbob{0%,100%{transform:translateX(0);}50%{transform:translateX(4px);}}
+.fc-track{height:5px;border-radius:3px;background:rgba(120,120,128,.16);margin-top:9px;overflow:hidden;}
+.fc-thumb{height:100%;width:40%;border-radius:3px;background:linear-gradient(90deg,var(--blue),var(--teal));transition:margin-left .08s linear,width .2s;}
+.av-cell{flex:0 0 auto;width:44px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0;border-radius:11px;background:rgba(120,120,128,.07);box-shadow:inset 0 0 0 .5px var(--edge);}
+.av-md{font-size:11px;font-weight:600;color:var(--ink2);}
+.av-dow{font-size:10.5px;color:var(--ink3);}
+.av-dow.sun{color:var(--red);}
+.av-dow.sat{color:var(--blue);}
+.av-mark{font-size:16px;font-weight:700;line-height:1;}
+.av-mark.ok{color:var(--green);}
+.av-mark.few{color:var(--orange);}
+.av-mark.full{color:var(--ink4);}
+.fc-go{margin-top:12px;text-align:center;font-size:13.5px;font-weight:600;letter-spacing:-.01em;color:var(--blue);background:var(--glass-tint);border-radius:999px;padding:11px;}
+
+
+/* ===== クローズサイト追加コンポーネント（既存トークン準拠） ===== */
+/* ステップインジケーター */
+.steps{display:flex;align-items:center;gap:0;margin-bottom:16px;padding:0 4px;}
+.step{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative;}
+.step .sdot{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;
+  background:rgba(120,120,128,.16);color:var(--ink3);transition:background .2s,color .2s;box-shadow:inset 0 0 0 .5px var(--edge);}
+.step .slabel{font-size:10.5px;font-weight:600;letter-spacing:-.02em;color:var(--ink3);text-align:center;line-height:1.25;}
+.step.active .sdot{background:linear-gradient(180deg,#3d9bff,var(--blue));color:#fff;box-shadow:0 4px 12px rgba(0,122,255,.35);}
+.step.active .slabel{color:var(--blue);}
+.step.done .sdot{background:var(--green);color:#fff;}
+.step::before{content:'';position:absolute;top:15px;left:-50%;width:100%;height:2px;background:rgba(120,120,128,.2);z-index:-1;}
+.step:first-child::before{display:none;}
+.step.done::before,.step.active::before{background:linear-gradient(90deg,var(--green),var(--blue));}
+
+/* 受診者選択行（複数選択） */
+.rcv-row{display:flex;align-items:center;gap:13px;padding:14px 16px;border:.5px solid var(--edge);border-radius:var(--r-sm);margin-bottom:11px;cursor:pointer;
+  background:var(--glass-2);backdrop-filter:var(--blur-lite);-webkit-backdrop-filter:var(--blur-lite);box-shadow:var(--glass-sh);transition:transform .12s,box-shadow .2s;}
+.rcv-row:active{transform:scale(.99);}
+.rcv-row.sel{background:var(--glass-tint);box-shadow:inset 0 0 0 1.5px var(--blue),var(--glass-sh);}
+.rcv-check{width:24px;height:24px;border-radius:7px;box-shadow:inset 0 0 0 2px rgba(60,60,67,.25);flex-shrink:0;position:relative;}
+.rcv-row.sel .rcv-check{box-shadow:inset 0 0 0 2px var(--blue);background:var(--blue);}
+.rcv-row.sel .rcv-check::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;font-weight:700;}
+.rcv-avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--indigo));color:#fff;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700;flex-shrink:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.4);}
+.rcv-avatar.f{background:linear-gradient(135deg,#ff6ba0,var(--pink));}
+.rcv-text{flex:1;}
+.rcv-name{font-size:15px;font-weight:600;letter-spacing:-.02em;color:var(--ink);}
+.rcv-name .rcv-rel{font-size:10.5px;font-weight:700;color:var(--blue);background:var(--glass-tint);padding:2px 8px;border-radius:6px;margin-left:6px;}
+.rcv-sub{font-size:12px;color:var(--ink3);margin-top:2px;}
+
+/* 領収証アップロード */
+.upload{display:block;width:100%;border:1.5px dashed rgba(0,122,255,.45);background:rgba(0,122,255,.05);border-radius:var(--r-sm);padding:22px 16px;text-align:center;cursor:pointer;transition:background .2s;}
+.upload:active{background:rgba(0,122,255,.1);}
+.upload .up-ico{font-size:30px;}
+.upload .up-ttl{font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--blue);margin-top:6px;}
+.upload .up-sub{font-size:11.5px;color:var(--ink3);margin-top:3px;}
+.upload.has{border-style:solid;border-color:var(--green);background:rgba(52,199,89,.08);}
+.upload.has .up-ttl{color:#1a8a3e;}
+.upload input{display:none;}
+.up-btns{display:flex;gap:10px;margin-top:8px;align-items:stretch;}
+.up-btns .up-btn{flex:1 1 0;min-width:0;height:50px;display:inline-flex;align-items:center;justify-content:center;gap:6px;font-size:14px;line-height:1;white-space:nowrap;padding:0 8px;margin:0;color:#fff;cursor:pointer;}
+.up-btns .up-btn.btn-ghost{color:var(--ink);}
+.up-btns .up-btn input{display:none;}
+.share-row{display:flex;align-items:flex-start;gap:10px;font-size:13.5px;line-height:1.5;color:var(--ink);cursor:pointer;padding:4px 0;}
+.share-row input{width:22px;height:22px;flex-shrink:0;accent-color:var(--blue);margin:0;}
+.up-preview{display:flex;align-items:center;gap:11px;background:var(--glass-2);border:.5px solid var(--edge);border-radius:var(--r-sm);padding:12px 14px;margin-top:10px;box-shadow:var(--glass-sh);}
+.up-preview .upp-ico{width:40px;height:40px;border-radius:11px;background:linear-gradient(135deg,#eaf4ff,#e6fbff);display:flex;align-items:center;justify-content:center;font-size:19px;flex-shrink:0;}
+.up-preview .upp-name{flex:1;font-size:13px;font-weight:600;color:var(--ink);word-break:break-all;}
+.up-preview .upp-del{width:28px;height:28px;border-radius:50%;border:none;background:rgba(120,120,128,.18);color:var(--ink2);font-size:13px;cursor:pointer;flex-shrink:0;}
+
+/* OCRチェック結果 */
+.ocr-box{border-radius:var(--r-sm);padding:15px 16px;margin-top:13px;font-size:13px;line-height:1.6;}
+.ocr-box.ok{background:rgba(52,199,89,.1);box-shadow:inset 0 0 0 1px rgba(52,199,89,.3);}
+.ocr-box.ng{background:rgba(255,59,48,.08);box-shadow:inset 0 0 0 1px rgba(255,59,48,.3);}
+.ocr-box.run{background:var(--glass-tint);box-shadow:inset 0 0 0 1px rgba(0,122,255,.25);}
+.ocr-head{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;letter-spacing:-.02em;margin-bottom:8px;}
+.ocr-box.ok .ocr-head{color:#1a8a3e;}
+.ocr-box.ng .ocr-head{color:#d61e48;}
+.ocr-box.run .ocr-head{color:var(--blue);}
+.ocr-grid{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;}
+.ocr-grid dt{color:var(--ink3);font-weight:500;white-space:nowrap;}
+.ocr-grid dd{margin:0;color:var(--ink);font-weight:600;}
+.ocr-spin{display:inline-block;width:15px;height:15px;border:2px solid rgba(0,122,255,.3);border-top-color:var(--blue);border-radius:50%;animation:ocrspin .8s linear infinite;}
+@keyframes ocrspin{to{transform:rotate(360deg);}}
+
+/* 履歴：絞り込みチップ */
+.hist-sec-head{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--ink);margin:0 2px 12px;}
+.hist-sec-head .hs-ico{width:30px;height:30px;border-radius:9px;background:var(--glass-tint);display:flex;align-items:center;justify-content:center;font-size:16px;}
+.hist-sec-head .hs-count{margin-left:auto;font-size:12px;font-weight:600;color:var(--ink3);background:rgba(120,120,128,.14);border-radius:999px;padding:3px 10px;}
+
+/* ステータスバッジ拡張（補助金） */
+.rh-status.pending{background:rgba(255,159,10,.18);color:#b87400;}
+.rh-status.confirmed{background:rgba(0,122,255,.14);color:var(--blue);}
+.rh-status.completed{background:rgba(52,199,89,.18);color:#1a8a3e;}
+.rh-status.cancelled{background:rgba(120,120,128,.18);color:var(--ink2);}
+.rh-status.withdrawn{background:rgba(120,120,128,.18);color:var(--ink2);}
+.rh-status.received{background:rgba(94,92,230,.16);color:#4b49c4;}
+.rh-status.reviewing{background:rgba(255,159,10,.18);color:#b87400;}
+.rh-status.approved{background:rgba(48,176,199,.18);color:#1d7d8f;}
+.rh-status.rejected{background:rgba(255,59,48,.14);color:#d61e48;}
+.rh-status.paid{background:rgba(52,199,89,.18);color:#1a8a3e;}
+.rh-kind{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;letter-spacing:-.01em;}
+.rh-kind.res{background:var(--glass-tint);color:var(--blue);}
+.rh-kind.sub{background:rgba(94,92,230,.14);color:#4b49c4;}
+
+/* 通知一覧 */
+.notif-item{display:flex;gap:12px;align-items:flex-start;padding:15px 14px;border-bottom:.5px solid var(--hair);cursor:pointer;}
+.notif-item:last-child{border-bottom:none;}
+.notif-dot{width:9px;height:9px;border-radius:50%;background:var(--blue);flex-shrink:0;margin-top:6px;box-shadow:0 0 0 3px rgba(0,122,255,.15);}
+.notif-item.read .notif-dot{background:transparent;box-shadow:none;}
+.notif-body{flex:1;min-width:0;}
+.notif-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.notif-tag{font-size:10.5px;font-weight:700;padding:2px 8px;border-radius:6px;}
+.notif-tag.confirm{background:rgba(0,122,255,.14);color:var(--blue);}
+.notif-tag.subsidy{background:rgba(94,92,230,.14);color:#4b49c4;}
+.notif-tag.info{background:rgba(120,120,128,.16);color:var(--ink2);}
+.notif-date{font-size:11px;color:var(--ink4);font-weight:500;}
+.notif-title{font-size:14px;font-weight:600;letter-spacing:-.01em;color:var(--ink);margin-top:4px;line-height:1.4;}
+.notif-item.read .notif-title{color:var(--ink2);font-weight:500;}
+.notif-prev{font-size:12px;color:var(--ink3);margin-top:3px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+
+/* 受診者選択チップ（サマリ表示） */
+.rcv-chips{display:flex;flex-wrap:wrap;gap:7px;}
+.rcv-chip{font-size:12.5px;font-weight:600;color:var(--ink);background:var(--glass-tint);border-radius:999px;padding:5px 12px;}
+
+/* お知らせバナー（ホーム） */
+.home-news{background:var(--glass-2);backdrop-filter:var(--blur);-webkit-backdrop-filter:var(--blur);border:.5px solid var(--edge);border-radius:var(--r-md);box-shadow:var(--glass-sh);padding:6px 16px;margin-bottom:16px;}
+.gate-off{display:flex;gap:10px;background:rgba(255,159,10,.12);border-radius:var(--r-sm);padding:14px 15px;font-size:13px;color:#946100;line-height:1.6;box-shadow:inset 0 0 0 1px rgba(255,159,10,.3);}
+
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="bg-layer" aria-hidden="true"></div>
+  <div class="top-stack" id="topStack">
+    <div class="app-head" id="appHead">
+      <div class="logo">💉</div>
+      <div>
+        <div class="ttl">インフルエンザ予防接種</div>
+        <div class="sub">くすりの窓口健康保険組合 会員サイト</div>
+      </div>
+      <button class="hamburger" id="hamburgerBtn" aria-label="メニュー" onclick="openMenu()"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ============ ログイン（PORTAL-01 / M08〜M10） ============ -->
+    <section class="screen active" id="screen-login">
+      <div class="login-wrap">
+        <div class="login-brand">
+          <div class="login-logo">💉</div>
+          <h1>ワクチン補助</h1>
+          <p>くすりの窓口健康保険組合</p>
+        </div>
+        <div class="login-card">
+          <div class="login-lead">被保険者証の情報でログインしてください</div>
+          <div class="field"><label>保険者番号 <span class="req-badge">必須</span></label><input id="loginHokensha" type="text" inputmode="numeric" value="06010012" placeholder="8桁の保険者番号" autocomplete="off"></div>
+          <div class="field">
+            <div class="field-row"><label>被保険者証 記号 - 番号 <span class="req-badge">必須</span></label><span class="login-link" onclick="openHokenHelp()">わからない方</span></div>
+            <div class="hokensho-row">
+              <input id="loginKigo" type="text" inputmode="numeric" value="12" placeholder="記号" autocomplete="off">
+              <span class="hr-sep">-</span>
+              <input id="loginBango" type="text" inputmode="numeric" value="3456" placeholder="番号" autocomplete="off">
+            </div>
+          </div>
+          <div class="field"><label>氏名（カナ） <span class="req-badge">必須</span></label><input id="loginKana" type="text" value="ヤマダ タロウ" placeholder="ヤマダ タロウ" autocomplete="off"></div>
+          <div class="field"><label>性別 <span class="req-badge">必須</span></label>
+            <div class="seg" id="loginGender">
+              <button type="button" class="seg-btn active" data-g="male" onclick="pickGender(this)">男性</button>
+              <button type="button" class="seg-btn" data-g="female" onclick="pickGender(this)">女性</button>
+            </div>
+          </div>
+          <div class="field"><label>生年月日 <span class="req-badge">必須</span></label><input id="loginBirth" type="date" value="1985-04-15"></div>
+          <div id="loginError" class="gate-off" style="display:none;margin-bottom:12px;"></div>
+          <button class="btn btn-primary btn-block" style="margin-top:4px;" onclick="doLogin()">ログイン</button>
+        </div>
+        <button class="login-help" onclick="openContact()">
+          <div class="lh-ico">✉️</div>
+          <div class="lh-text"><div class="lh-ttl">認証でお困りの方はお問い合わせフォームへ</div><div class="lh-sub">担当者より順次ご返信いたします</div></div>
+          <div class="lh-arrow">›</div>
+        </button>
+        <div class="login-foot">
+          <div class="lf-links"><span onclick="openDoc('terms')">利用規約</span><span class="lf-dot">・</span><span onclick="openDoc('privacy')">プライバシーポリシー</span></div>
+          <div class="lf-copy">© 2026 株式会社くすりの窓口</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ホーム（PORTAL-02） ============ -->
+    <section class="screen" id="screen-home">
+      <div class="hero">
+        <h2 id="homeGreeting">こんにちは</h2>
+        <p>2025-2026シーズンのインフルエンザ予防接種の予約・補助金申請ができます。本人とご家族（被扶養者）の同時予約に対応しています。</p>
+      </div>
+      <div id="gateBox"></div>
+      <div class="home-grid" id="homeGrid">
+        <button class="home-tile" onclick="startReserve()"><div class="ht-ico">💉</div><div class="ht-ttl">予約する</div><div class="ht-desc">提携医療機関で接種</div></button>
+        <button class="home-tile" onclick="startSubsidy()"><div class="ht-ico">🧾</div><div class="ht-ttl">補助金を申請する</div><div class="ht-desc">提携外で自費接種した方</div></button>
+        <button class="home-tile" onclick="goTo('history')"><div class="ht-ico">📋</div><div class="ht-ttl">履歴を見る</div><div class="ht-desc">予約・申請の状況</div></button>
+        <button class="home-tile" onclick="goTo('notification')"><div class="ht-ico">🔔</div><div class="ht-ttl">お知らせ</div><div class="ht-desc">確定メール等<span id="notifBadge"></span></div></button>
+        <button class="home-tile" onclick="goTo('area')"><div class="ht-ico">📍</div><div class="ht-ttl">エリア設定</div><div class="ht-desc">予約候補の絞り込み</div></button>
+        <button class="home-tile" onclick="goTo('faq')"><div class="ht-ico">❓</div><div class="ht-ttl">よくある質問</div><div class="ht-desc">ヘルプ・FAQ</div></button>
+        <button class="home-tile" onclick="goTo('contact')"><div class="ht-ico">✉️</div><div class="ht-ttl">お問い合わせ</div><div class="ht-desc">電話・メール・フォーム</div></button>
+      </div>
+      <div class="notice"><span class="ni">💡</span><div>体調やアレルギー・既往歴により接種できない場合があります。接種前に医師の問診を必ずお受けください。<br><b>本情報は参考情報です。最終的な接種可否は医師等の専門家にご相談ください。</b></div></div>
+    </section>
+
+    <!-- ============ エリア設定（PORTAL-03） ============ -->
+    <section class="screen" id="screen-area">
+      <div class="page-head">
+        <h1><span class="ico">📍</span> エリア設定</h1>
+        <p>自宅・勤務先のエリアを設定すると、予約候補が絞り込まれます（任意）</p>
+      </div>
+      <div class="notice"><span class="ni">ℹ️</span><div>予約候補を絞り込むため、ご自宅やお勤め先のエリア情報を設定してください。すでに登録済みの方は確認のみでOKです。</div></div>
+      <div class="area-card">
+        <div class="area-card-head"><span class="ach-ico">🏠</span>ご自宅</div>
+        <div class="field"><label>都道府県 <span class="req-badge">必須</span></label>
+          <select id="ahPref"><option>千葉県</option><option>東京都</option><option>北海道</option><option>神奈川県</option></select>
+        </div>
+        <div class="field"><label>市区町村 <span class="req-badge">必須</span></label><input id="ahCity" type="text" value="千葉市美浜区"></div>
+        <div class="field" style="margin-bottom:0;"><label>最寄り駅</label><input id="ahStation" type="text" value="海浜幕張駅"></div>
+      </div>
+      <div class="area-card">
+        <div class="area-card-head"><span class="ach-ico">🏢</span>お勤め先</div>
+        <div class="field"><label>都道府県</label>
+          <select id="awPref"><option>東京都</option><option>千葉県</option><option>北海道</option><option>神奈川県</option></select>
+        </div>
+        <div class="field"><label>市区町村</label><input id="awCity" type="text" value="豊島区"></div>
+        <div class="field" style="margin-bottom:0;"><label>最寄り駅</label><input id="awStation" type="text" value="池袋駅"></div>
+      </div>
+      <button class="btn btn-primary btn-block" style="margin-top:8px;" onclick="saveArea()">💾 設定を保存</button>
+    </section>
+
+    <!-- ============ 予約 STEP1：受診者選択（PORTAL-04 / M13・M14） ============ -->
+    <section class="screen" id="screen-rcv">
+      <div class="page-head">
+        <h1><span class="ico">👥</span> 受診者を選ぶ</h1>
+        <p>接種する方を選択してください（本人・ご家族から複数選択可）</p>
+      </div>
+      <div id="stepsRcv"></div>
+      <div class="sec-label">受診者 <span class="req-badge">必須</span> <span class="tag-opt">1人以上</span></div>
+      <div id="rcvList"></div>
+      <div class="notice"><span class="ni">🔐</span><div>予約申込の確定時に、選択した受診者全員の加入者情報を再認証します（被扶養者はHIADBで本人に紐づくため、別途申請は不要です）。</div></div>
+      <div class="sec-label">ワクチンの種類 <span class="tag-opt">任意</span></div>
+      <div id="vaccineList"></div>
+      <div class="pay-bar" id="rcvPayBar"></div>
+    </section>
+
+    <!-- ============ 予約 STEP2：医療機関選択（PORTAL-04 / M11・M12） ============ -->
+    <section class="screen" id="screen-hospital">
+      <div class="page-head">
+        <h1><span class="ico">🏥</span> 医療機関を選ぶ</h1>
+        <p>接種を受ける提携医療機関を選択してください</p>
+      </div>
+      <div id="stepsHospital"></div>
+      <div class="fac-filters" id="hosFilters" style="display:none;"></div>
+      <div id="hospitalList"></div>
+    </section>
+
+    <!-- ============ 予約 STEP3：日時・ワクチン選択（PORTAL-04） ============ -->
+    <section class="screen" id="screen-datetime">
+      <div class="page-head">
+        <h1><span class="ico">📅</span> 日時を選ぶ</h1>
+        <p>空き枠から希望日時を選んでください</p>
+      </div>
+      <div id="stepsDatetime"></div>
+      <div class="sec-label">選択中の医療機関</div>
+      <div class="course-card" id="dtHospital"></div>
+      <div class="sec-label">希望日時 <span class="req-badge">必須</span></div>
+      <div class="panel dt-cal">
+        <div class="dt-cal-head">
+          <span class="dch-ttl">📅 日付を選択</span>
+          <span class="dt-nav"><button onclick="dtShift(-1)" aria-label="前月">‹</button><span id="dtMonth"></span><button onclick="dtShift(1)" aria-label="翌月">›</button></span>
+        </div>
+        <div class="dt-weekrow"><span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span></div>
+        <div class="dt-grid" id="dtGrid"></div>
+      </div>
+      <div id="dtTimeWrap"></div>
+    </section>
+
+    <!-- ============ 予約 STEP4：受診者情報 ============ -->
+    <section class="screen" id="screen-rcvinfo">
+      <div class="page-head">
+        <h1><span class="ico">📝</span> 受診者情報</h1>
+        <p>ご連絡先と問診事項をご入力ください</p>
+      </div>
+      <div class="sec-label">選択中の受診者</div>
+      <div class="opt-summary" id="infoReceivers" style="margin-bottom:15px;"></div>
+      <div class="panel" id="panel-rcvinfo">
+        <div class="panel-head"><span class="ico">📝</span><h2>受診者情報</h2></div>
+        <div class="panel-body">
+          <p class="form-intro">受診者の基本情報（氏名・生年月日等）は加入者情報から自動反映されます。ご連絡先と問診事項をご入力ください。</p>
+          <div class="field"><label>電話番号 <span class="req-badge">必須</span></label><input id="resTel" type="tel" inputmode="tel" value="090-1234-5678"><span class="field-note">医療機関からのご連絡先になります</span></div>
+          <div class="field"><label>メールアドレス <span class="req-badge">必須</span></label><input id="resEmail" type="email" inputmode="email" value="taro.yamada@example.com"><span class="field-note">予約確定メールの送信先になります</span></div>
+          <div class="field" style="margin-bottom:0;"><label>問診・医療機関へお伝えしたいこと <span class="tag-opt">任意</span></label>
+            <textarea id="resMessage" placeholder="例：&#10;・卵アレルギーがある&#10;・過去にワクチン接種で具合が悪くなったことがある&#10;・当日の体調や配慮事項 など"></textarea>
+            <span class="field-note">※ アレルギー（卵・薬剤など）・既往症・服薬中のお薬・妊娠の有無などがあればお書きください。最終的な接種可否は当日の医師が判断します。</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 予約 STEP5：確認・申込（PORTAL-04 / M16・M17） ============ -->
+    <section class="screen" id="screen-confirm">
+      <div class="page-head">
+        <h1><span class="ico">🔍</span> 予約内容の確認</h1>
+        <p>以下の内容で仮予約を申し込みます。よろしければ申し込んでください。</p>
+      </div>
+      <div id="stepsConfirm"></div>
+      <div class="panel"><div class="panel-body" id="confirmBody"></div></div>
+      <div class="notice"><span class="ni">🔐</span><div>「予約申込」を押すと、受診者全員の加入者再認証を行ったうえで仮予約を登録します。</div></div>
+    </section>
+
+    <!-- ============ 予約完了（PORTAL-05） ============ -->
+    <section class="screen" id="screen-done">
+      <div class="done-hero">
+        <div class="dh-ico">📨</div>
+        <h2>仮予約を受け付けました</h2>
+        <div class="receipt"><span class="lbl">予約番号</span><span class="no" id="doneNo">RSV-XXXX</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="ico">📋</span><h2>予約内容</h2></div>
+        <div class="panel-body"><div class="dsec" id="doneSummary"></div></div>
+      </div>
+      <div class="notice"><span class="ni">💡</span><div>医療機関へ予約内容を連携しました（仮予約）。<b>医療機関が予約を確定すると、ご登録のメールアドレスへ確定メールをお送りします。</b><br>※ 仮予約の段階では加入者宛のメールは送信されません。状況は「履歴」「お知らせ」でご確認いただけます。</div></div>
+    </section>
+
+    <!-- ============ 補助金申請（PORTAL-08 / M43〜M46） ============ -->
+    <section class="screen" id="screen-subsidy">
+      <div class="page-head">
+        <h1><span class="ico">🧾</span> 補助金を申請する</h1>
+        <p>提携外の医療機関で自費接種された方の補助金申請です（本人・ご家族の複数人を同時に申請できます）</p>
+      </div>
+      <div id="subEditBanner"></div>
+      <div class="sec-label">申請する受診者 <span class="req-badge">必須</span> <span class="tag-opt">1人以上</span></div>
+      <div id="subRcvList"></div>
+      <div class="notice"><span class="ni">💡</span><div>受診者ごとに、領収証に記載の内容（金額）を入力し領収証画像をアップロードしてください。家族で同じ医療機関・同じ日に受診した場合は「共通情報」でまとめて入力できます。最終的な支給可否は健保組合の審査で判断されます。</div></div>
+      <div id="subModeSel"></div>
+      <div id="subCommon"></div>
+      <div id="subItems"></div>
+    </section>
+
+    <!-- ============ 申請完了（PORTAL-09） ============ -->
+    <section class="screen" id="screen-subdone">
+      <div class="done-hero">
+        <div class="dh-ico">📨</div>
+        <h2>補助金申請を受け付けました</h2>
+        <div class="receipt"><span class="lbl">申請番号</span><span class="no" id="subDoneNo">SUB-XXXX</span></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="ico">📋</span><h2>申請内容</h2></div>
+        <div class="panel-body"><div class="dsec" id="subDoneSummary"></div></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><span class="ico">📈</span><h2>審査の流れ</h2></div>
+        <div class="panel-body">
+          <div class="dsec">
+            <div class="drow"><span class="k">① 受付</span><span class="v" style="color:var(--green);">完了</span></div>
+            <div class="drow"><span class="k">② 健保組合による審査</span><span class="v">審査中</span></div>
+            <div class="drow"><span class="k">③ 承認 → 振込予定日の登録</span><span class="v">―</span></div>
+            <div class="drow"><span class="k">④ ご指定口座へ振込</span><span class="v">―</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="notice"><span class="ni">💡</span><div>審査の状況は「履歴」「お知らせ」でご確認いただけます。差戻しとなった場合は内容を修正して再申請できます。</div></div>
+    </section>
+
+    <!-- ============ 履歴（PORTAL-06 / 予約・申請） ============ -->
+    <section class="screen" id="screen-history">
+      <div class="page-head">
+        <h1><span class="ico">📋</span> 履歴</h1>
+        <p>予約・補助金申請の状況をご確認いただけます</p>
+      </div>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- ============ 履歴詳細 ============ -->
+    <section class="screen" id="screen-history-detail">
+      <div class="page-head">
+        <h1 id="hdTitle" style="font-size:18px;"><span class="ico">📋</span> 詳細</h1>
+        <p id="hdNo">―</p>
+      </div>
+      <div class="panel"><div class="panel-body"><div class="dsec" id="hdBody"></div></div></div>
+      <div id="hdActions"></div>
+    </section>
+
+    <!-- ============ 通知一覧（PORTAL-07 / M39） ============ -->
+    <section class="screen" id="screen-notification">
+      <div class="page-head">
+        <h1><span class="ico">🔔</span> お知らせ</h1>
+        <p>予約確定メール等のお知らせを確認できます</p>
+      </div>
+      <div class="card" style="padding:0 14px;" id="notifList"></div>
+    </section>
+
+    <!-- ============ 通知詳細 ============ -->
+    <section class="screen" id="screen-notification-detail">
+      <div class="page-head">
+        <h1 id="ndTitle" style="font-size:16px;line-height:1.4;">　</h1>
+        <p><span id="ndDate"></span> <span id="ndTag" class="notif-tag"></span></p>
+      </div>
+      <div class="card"><div class="ndet-body" id="ndBody"></div></div>
+    </section>
+
+    <!-- ============ よくある質問（FAQ） ============ -->
+    <section class="screen" id="screen-faq">
+      <div class="page-head"><h1><span class="ico">❓</span> よくある質問</h1><p>ご不明点はこちらをご確認ください</p></div>
+      <details class="faq-q"><summary>本人と家族をまとめて予約できますか？</summary><div class="ans">はい。予約の最初のステップで本人・ご家族（被扶養者）から複数人を選択できます。申込時に受診者全員の加入者情報を再認証します。家族は加入者情報の登録時に本人へ紐づくため、別途の追加申請は不要です。</div></details>
+      <details class="faq-q"><summary>予約はいつ確定しますか？確定メールは届きますか？</summary><div class="ans">お申込みは「仮予約」です。医療機関が予約を確定すると、ご登録のメールアドレスへ確定メールをお送りします。仮予約の段階では加入者宛のメールは送信されません。状況は「履歴」「お知らせ」でご確認ください。</div></details>
+      <details class="faq-q"><summary>提携外の医療機関で接種した場合は？</summary><div class="ans">「補助金を申請する」から、医療機関名・接種日・金額を入力し領収証画像を添えて申請できます。健保組合の審査を経て、ご指定口座へ振り込まれます。</div></details>
+      <details class="faq-q"><summary>申請が差戻しになった場合は？</summary><div class="ans">「履歴」から該当の申請を開き、「再申請する」で内容を修正して再度申請できます。差戻し理由は履歴詳細・お知らせでご確認いただけます。</div></details>
+      <button class="login-help" style="margin-top:14px;" onclick="goTo('contact')">
+        <div class="lh-ico">✉️</div>
+        <div class="lh-text"><div class="lh-ttl">解決しない場合はお問い合わせへ</div><div class="lh-sub">電話・メール・フォームでご連絡いただけます</div></div>
+        <div class="lh-arrow">›</div>
+      </button>
+    </section>
+
+    <!-- ============ お問い合わせ ============ -->
+    <section class="screen" id="screen-contact">
+      <div class="page-head"><h1><span class="ico">✉️</span> お問い合わせ</h1><p>必要事項をご記入のうえ送信してください</p></div>
+      <div class="panel">
+        <div class="panel-head"><span class="ico">✉️</span><h2>お問い合わせフォーム</h2></div>
+        <div class="panel-body">
+          <div class="field"><label>ご氏名</label><input type="text" placeholder="例：山田 太郎"></div>
+          <div class="field"><label>被保険者証等記号</label><input type="text" inputmode="numeric" placeholder="例：12"></div>
+          <div class="field"><label>被保険者証等番号</label><input type="text" inputmode="numeric" placeholder="例：3456"></div>
+          <div class="field"><label>連絡先電話番号</label><input type="tel" inputmode="tel" placeholder="例：090-0000-0000"></div>
+          <div class="field"><label>メールアドレス</label><input type="email" inputmode="email" placeholder="例：taro@example.com"></div>
+          <div class="field"><label>お問い合わせ区分</label>
+            <select>
+              <option>選択してください</option>
+              <option>予約について</option>
+              <option>補助金申請について</option>
+              <option>認証・ログインについて</option>
+              <option>その他</option>
+            </select>
+          </div>
+          <div class="field" style="margin-bottom:0;"><label>お問い合わせの詳細</label><textarea placeholder="お問い合わせの詳細をご記入ください"></textarea></div>
+        </div>
+      </div>
+      <label class="cf-agree" style="padding:0 4px;"><input type="checkbox" id="cfAgree" onchange="refreshContactBtn()"><span>個人情報の取り扱いに同意します</span><span class="cf-req">必須</span></label>
+      <p class="cf-note" style="padding:0 4px;">※ ご入力いただいた個人情報は、お問い合わせへの対応のみに使用します。</p>
+      <button class="btn btn-primary btn-block" style="margin-top:10px;" id="cfSubmit" onclick="submitContact()" disabled>送信する</button>
+      <div class="notice" style="margin-top:15px;"><span class="ni">💡</span><div>個人情報保護法に基づき、お問い合わせ内容は適切に管理します。予防接種・医薬に関する最終判断は専門家にご相談ください。</div></div>
+    </section>
+
+  </div>
+
+  <!-- ハンバーガーメニュー -->
+  <div class="menu-overlay" id="menuOverlay" onclick="closeMenu()"></div>
+  <aside class="menu-drawer" id="menuDrawer">
+    <div class="menu-head">
+      <div class="menu-user">
+        <div class="menu-avatar">山</div>
+        <div><div class="menu-name">山田 太郎 さま</div><div class="menu-id">保険者06010012 / 記号12-番号3456</div></div>
+      </div>
+      <button class="menu-close" onclick="closeMenu()" aria-label="閉じる">✕</button>
+    </div>
+    <nav class="menu-list">
+      <button class="menu-item" onclick="navMenu('home')"><span class="mi-ico">🏠</span>ホーム<span class="mi-arrow">›</span></button>
+      <button class="menu-item" onclick="closeMenu(); startReserve();"><span class="mi-ico">💉</span>予約する<span class="mi-arrow">›</span></button>
+      <button class="menu-item" onclick="closeMenu(); startSubsidy();"><span class="mi-ico">🧾</span>補助金を申請する<span class="mi-arrow">›</span></button>
+      <button class="menu-item" onclick="navMenu('history')"><span class="mi-ico">📋</span>履歴<span class="mi-arrow">›</span></button>
+      <button class="menu-item" onclick="navMenu('notification')"><span class="mi-ico">🔔</span>お知らせ<span class="mi-arrow">›</span></button>
+      <button class="menu-item" onclick="navMenu('area')"><span class="mi-ico">📍</span>エリア設定<span class="mi-arrow">›</span></button>
+      <button class="menu-item" onclick="navMenu('faq')"><span class="mi-ico">❓</span>よくある質問<span class="mi-arrow">›</span></button>
+      <button class="menu-item" onclick="navMenu('contact')"><span class="mi-ico">✉️</span>お問い合わせ<span class="mi-arrow">›</span></button>
+      <button class="menu-item" onclick="closeMenu(); openDoc('terms');"><span class="mi-ico">📄</span>利用規約<span class="mi-arrow">›</span></button>
+      <button class="menu-item" onclick="closeMenu(); openDoc('privacy');"><span class="mi-ico">🔒</span>プライバシーポリシー<span class="mi-arrow">›</span></button>
+    </nav>
+    <button class="menu-logout" onclick="doLogout()">ログアウト</button>
+  </aside>
+
+  <!-- 被保険者証の見方 -->
+  <div class="hk-overlay" id="hokenOverlay" onclick="closeHokenHelp()"></div>
+  <div class="hk-sheet" id="hokenSheet">
+    <div class="hk-head">
+      <div class="hk-head-ico">🪪</div>
+      <div class="hk-head-txt"><div class="hk-ttl">被保険者証の見方</div><div class="hk-sub">保険者番号・記号・番号・カナ氏名・生年月日</div></div>
+      <button class="hk-close" onclick="closeHokenHelp()" aria-label="閉じる">✕</button>
+    </div>
+    <div class="hk-body">
+      <p class="hk-lead">お手元の <b>健康保険被保険者証（保険証）</b> の表面で、以下の項目をご確認ください。</p>
+      <div class="hk-card">
+        <div class="hkc-head"><span>健康保険 被保険者証</span><span>本人（被保険者）</span></div>
+        <div class="hkc-row">
+          <span class="hkc-badge">1</span>
+          <div class="hkc-fields"><div><label>記号</label><b>12</b></div><div><label>番号</label><b>3456</b></div><div><label>枝番</label><b>00</b></div></div>
+        </div>
+        <div class="hkc-row">
+          <span class="hkc-badge">2</span>
+          <div class="hkc-fields"><div><label>氏名（カナ）</label><b>ヤマダ タロウ</b></div><div><label>氏名</label><b>山田 太郎</b></div></div>
+        </div>
+        <div class="hkc-row">
+          <span class="hkc-badge">3</span>
+          <div class="hkc-fields"><div><label>生年月日</label><b>昭和60年4月15日</b></div><div><label>性別</label><b>男</b></div></div>
+        </div>
+        <div class="hkc-foot">保険者番号 06010012　くすりの窓口健康保険組合</div>
+      </div>
+      <div class="hk-item"><span class="hk-num">1</span><div><div class="hk-it-ttl">記号 - 番号</div><div class="hk-it-desc">保険証の上段に「記号」と「番号」が並んで記載されています。枝番（00など）は入力不要です。</div></div></div>
+      <div class="hk-item"><span class="hk-num">2</span><div><div class="hk-it-ttl">氏名（カナ）</div><div class="hk-it-desc">保険証記載のカタカナ表記をそのまま入力してください。</div></div></div>
+      <div class="hk-item"><span class="hk-num">3</span><div><div class="hk-it-ttl">保険者番号</div><div class="hk-it-desc">保険証の下部に記載された8桁の番号です。</div></div></div>
+    </div>
+    <div class="hk-foot"><button class="btn btn-ghost btn-block" onclick="closeHokenHelp()">閉じる</button></div>
+  </div>
+
+  <!-- 規約・プライバシー -->
+  <div class="doc-overlay" id="docOverlay" onclick="closeDoc()"></div>
+  <div class="doc-sheet" id="docSheet">
+    <div class="doc-head">
+      <div class="doc-head-ico" id="docIco">📄</div>
+      <div class="doc-head-txt"><div class="doc-ttl" id="docTitle">利用規約</div><div class="doc-sub">くすりの窓口健康保険組合</div></div>
+      <button class="doc-close" onclick="closeDoc()" aria-label="閉じる">✕</button>
+    </div>
+    <div class="doc-body" id="docBody"></div>
+    <div class="doc-foot" id="docFoot"><button class="btn btn-ghost btn-block" onclick="closeDoc()">閉じる</button></div>
+  </div>
+
+  <!-- 保存完了モーダル -->
+  <div class="done-overlay" id="areaDoneOverlay"></div>
+  <div class="done-modal" id="areaDoneModal">
+    <div class="dm-ico">✅</div>
+    <div class="dm-ttl">エリア設定を保存しました</div>
+    <div class="dm-sub">設定したエリアをもとに、予約候補の医療機関をご案内します。</div>
+    <button class="btn btn-primary btn-block" onclick="areaDoneGo()">予約に進む</button>
+  </div>
+
+  <!-- 確認／完了モーダル（汎用） -->
+  <div class="done-overlay" id="actOverlay" onclick="closeActModal()"></div>
+  <div class="done-modal act-modal" id="actModal">
+    <div class="act-head" id="actHead"><h2 id="actTtl"></h2><button class="act-close" onclick="closeActModal()" aria-label="閉じる">✕</button></div>
+    <div class="act-body">
+      <div class="dm-sub" id="actSub"></div>
+      <div id="actBtns"></div>
+    </div>
+  </div>
+
+  <!-- 接種日カレンダー（予約カレンダーと同じ dt-cal UI） -->
+  <div class="cal-overlay" id="subCalOverlay" onclick="closeSubCal()"></div>
+  <div class="cal-modal" id="subCalModal">
+    <div class="cal-head"><h2>📅 接種日を選択</h2><button class="cal-close" onclick="closeSubCal()" aria-label="閉じる">✕</button></div>
+    <div class="cal-body" style="padding:14px 16px 16px;">
+      <div class="cal-nav">
+        <button class="cal-arrow" onclick="subCalShift(-1)" aria-label="前の月">‹</button>
+        <div class="cal-title" id="subCalMonth">2025年10月</div>
+        <button class="cal-arrow" onclick="subCalShift(1)" aria-label="次の月">›</button>
+      </div>
+      <div class="cal-week"><span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span></div>
+      <div class="cal-grid" id="subCalGrid"></div>
+    </div>
+  </div>
+
+  <!-- 医療機関 検索ボトムシート -->
+  <div class="sheet-overlay" id="sheetOverlay" onclick="closeSearchSheet()"></div>
+  <div class="search-sheet" id="searchSheet">
+    <div class="sheet-handle"></div>
+    <div class="sheet-head">
+      <h2>🔍 医療機関を検索</h2>
+      <button class="sheet-close" onclick="closeSearchSheet()" aria-label="閉じる">✕</button>
+    </div>
+    <div class="field"><label>エリア</label>
+      <select id="ssArea" onchange="setSearchArea()">
+        <option value="home">🏠 ご自宅（千葉市美浜区）</option>
+        <option value="work">🏢 勤務先（豊島区）</option>
+        <option value="none" selected>エリアを指定しない</option>
+      </select>
+    </div>
+    <div class="field"><label>都道府県</label>
+      <select id="ssPref"><option>指定なし</option><option>北海道</option><option>千葉県</option><option>東京都</option></select>
+    </div>
+    <div class="field"><label>市区町村</label>
+      <select id="ssCity"><option>指定しない</option><option>札幌市中央区</option><option>千葉市美浜区</option><option>豊島区</option></select>
+    </div>
+    <div class="field"><label>医療機関名・キーワード</label>
+      <input id="ssKeyword" type="text" placeholder="例: 大通 / 海浜幕張 / クリニック">
+    </div>
+    <div class="field"><label>接種可能日</label>
+      <button class="date-field" id="ssDateField" onclick="openCalendar()"><span id="ssDateText" class="ph">日付を選択</span><span class="df-ico">📅</span></button>
+    </div>
+    <div class="sheet-foot">
+      <button class="btn btn-ghost btn-clear" onclick="clearSearchSheet()">クリア</button>
+      <button class="btn btn-primary btn-search" onclick="runHosSearch()">🔍 この条件で検索</button>
+    </div>
+  </div>
+
+  <!-- 接種可能日カレンダー（期間選択） -->
+  <div class="cal-overlay" id="calOverlay" onclick="closeCalendar()"></div>
+  <div class="cal-modal" id="calModal">
+    <div class="cal-head">
+      <h2>📅 接種可能日を選択</h2>
+      <button class="cal-close" onclick="closeCalendar()" aria-label="閉じる">✕</button>
+    </div>
+    <div class="cal-body">
+      <div class="cal-hint" id="calHint">開始日を選択してください</div>
+      <div class="cal-nav">
+        <button class="cal-arrow" onclick="calShift(-1)" aria-label="前の月">‹</button>
+        <div class="cal-title" id="calTitle">2025年10月</div>
+        <button class="cal-arrow" onclick="calShift(1)" aria-label="次の月">›</button>
+      </div>
+      <div class="cal-week"><span class="sun">日</span><span>月</span><span>火</span><span>水</span><span>木</span><span>金</span><span class="sat">土</span></div>
+      <div class="cal-grid" id="calGrid"></div>
+    </div>
+    <div class="cal-foot">
+      <button class="btn btn-ghost btn-clear" onclick="clearCalendar()">クリア</button>
+      <button class="btn btn-primary btn-confirm" id="calConfirm" onclick="confirmCalendar()" disabled>選択を確定</button>
+    </div>
+  </div>
+
+  <!-- 医療機関 検索フローティングボタン -->
+  <button class="fac-fab" id="hosSearchFab" aria-label="医療機関を検索" onclick="openSearchSheet()">🔍</button>
+
+  <!-- 予約フロー固定アクションバー -->
+  <div class="action-bar" id="actionBar">
+    <button class="btn btn-ghost btn-back" id="abBack" onclick="abBackFn()">戻る</button>
+    <button class="btn btn-primary btn-next" id="abNext" onclick="abNextFn()">次へ</button>
+  </div>
+
+  <!-- 完了画面の固定アクション -->
+  <div class="done-actions" id="doneBar">
+    <button class="btn btn-ghost btn-block" onclick="goTo('home')">ホームへ</button>
+    <button class="btn btn-primary btn-block" onclick="goTo('history')">履歴で確認</button>
+  </div>
+
+  <!-- 補助金申請の固定アクション（予約フローと同じ action-bar） -->
+  <div class="action-bar" id="subBar">
+    <button class="btn btn-ghost btn-back" onclick="goTo('home')">中止</button>
+    <button class="btn btn-primary btn-next" id="subSubmitBtn" onclick="submitSubsidy()" disabled>申請する</button>
+  </div>
+
+  <!-- 履歴詳細の固定アクション -->
+  <div class="done-actions" id="histBackBar">
+    <button class="btn btn-ghost btn-block" onclick="goTo('history')">履歴一覧へ戻る</button>
+  </div>
+
+  <!-- 通知詳細の固定アクション -->
+  <div class="done-actions" id="notifBackBar">
+    <button class="btn btn-ghost btn-block" onclick="goTo('notification')">お知らせ一覧へ戻る</button>
+  </div>
+
+  <!-- 下段フローティングナビ -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item" data-nav="home" onclick="goTo('home')"><span class="ni-ico">🏠</span><span class="ni-label">ホーム</span></button>
+    <button class="nav-item" data-nav="reserve" onclick="startReserve()"><span class="ni-ico">💉</span><span class="ni-label">予約</span></button>
+    <button class="nav-item" data-nav="subsidy" onclick="startSubsidy()"><span class="ni-ico">🧾</span><span class="ni-label">補助金</span></button>
+    <button class="nav-item" data-nav="history" onclick="goTo('history')"><span class="ni-ico">📋</span><span class="ni-label">履歴</span></button>
+  </nav>
+</div>
+
+<script>
+/* ============================ データ（HIADB加入者マスタ 模擬） ============================ */
+const HOKENSHA='06010012';
+const MEMBERS = [
+  {id:'m1', rel:'本人', name:'山田 太郎', kana:'ヤマダ タロウ', birth:'1985/04/15', gender:'男性', eda:'00'},
+  {id:'m2', rel:'配偶者', name:'山田 花子', kana:'ヤマダ ハナコ', birth:'1987/09/02', gender:'女性', eda:'01'},
+  {id:'m3', rel:'子', name:'山田 一郎', kana:'ヤマダ イチロウ', birth:'2014/06/20', gender:'男性', eda:'02'},
+  {id:'m4', rel:'子', name:'山田 さくら', kana:'ヤマダ サクラ', birth:'2018/11/11', gender:'女性', eda:'03'},
+];
+function memberById(id){ return MEMBERS.find(m=>m.id===id); }
+function age(birth){ const b=new Date(birth.replace(/\//g,'-')); const n=new Date(2025,9,1); let a=n.getFullYear()-b.getFullYear(); if(n<new Date(n.getFullYear(),b.getMonth(),b.getDate()))a--; return a; }
+
+/* 提携医療機関（CROL 模擬：空枠付き） */
+const HOSPITALS = [
+  {id:'h1', name:'札幌大通クリニック', area:'札幌市中央区', addr:'北海道札幌市中央区大通西1-1', tel:'011-100-XXXX', station:'大通駅 徒歩3分', ico:'🏥', grad:'linear-gradient(135deg,#cfe8ff,#eaf5ff)', price:1500, avgDays:3, seed:1,
+   desc:'札幌中心部の内科クリニック。予約制で待ち時間が少なく、お子さまから高齢者まで予防接種に対応。'},
+  {id:'h2', name:'幕張ベイサイドファミリークリニック', area:'千葉市美浜区', addr:'千葉県千葉市美浜区中瀬2-6', tel:'043-300-XXXX', station:'海浜幕張駅 徒歩5分', ico:'🌊', grad:'linear-gradient(135deg,#ffd9ea,#fff0f6)', price:1500, avgDays:2, seed:4,
+   desc:'小児科併設のクリニック。お子さまの2回接種や経鼻ワクチンにも対応。'},
+  {id:'h3', name:'池袋駅前メディカル', area:'豊島区', addr:'東京都豊島区池袋4-1', tel:'03-500-XXXX', station:'池袋駅 徒歩2分', ico:'🏙', grad:'linear-gradient(135deg,#d7e9d2,#eef8ea)', price:1500, avgDays:4, seed:2,
+   desc:'勤務先近くで受けられる駅前クリニック。平日夜間・土曜も接種枠あり。'},
+];
+const VACCINES = [
+  {id:'v_std', name:'4価不活化ワクチン（皮下注射）', price:0, desc:'一般的なインフルエンザワクチン。生後6か月以上が対象'},
+  {id:'v_nasal', name:'経鼻弱毒生ワクチン（フルミスト）', price:1000, desc:'鼻にスプレーするタイプ。2歳〜18歳が対象'},
+  {id:'v_none', name:'医療機関におまかせ', price:0, desc:'当日、医師がその方に適したワクチンを判断します'},
+];
+function vaccineById(id){ return VACCINES.find(v=>v.id===id); }
+
+/* 履歴（予約・補助金申請）／通知 */
+let RESV = [
+  {id:'RSV-2025-512903', kind:'res', status:'confirmed', statusLabel:'予約確定', appliedAt:'2025/10/12',
+   hospital:'札幌大通クリニック', date:'2025/11/08(土) 09:00', vaccine:'4価不活化ワクチン（皮下注射）',
+   receivers:['山田 太郎','山田 花子'], pay:3000},
+  {id:'RSV-2025-734821', kind:'res', status:'pending', statusLabel:'仮予約', appliedAt:'2025/10/20',
+   hospital:'幕張ベイサイドファミリークリニック', date:'2025/10/27(月) 11:00', vaccine:'4価不活化ワクチン（皮下注射）',
+   receivers:['山田 一郎','山田 さくら'], pay:3000},
+];
+let SUBS = [
+  {id:'SUB-2025-220117', kind:'sub', status:'reviewing', statusLabel:'審査中', appliedAt:'2025/10/18',
+   hospital:'〇〇内科クリニック（提携外）', date:'2025/10/10', amount:3800, receiver:'山田 太郎', payDate:'', reason:''},
+  {id:'SUB-2025-118840', kind:'sub', status:'rejected', statusLabel:'差戻し', appliedAt:'2025/10/05',
+   hospital:'△△ファミリークリニック（提携外）', date:'2025/09/28', amount:4000, receiver:'山田 花子', payDate:'', reason:'領収証の金額が不鮮明なため、再アップロードをお願いします。'},
+];
+let NOTIFS = [
+  {id:'N1', tag:'confirm', tagLabel:'予約確定', date:'2025/10/13', read:false,
+   title:'【予約確定】札幌大通クリニック 11/8(土) のご予約が確定しました',
+   body:`<p>山田 太郎 さま</p><p>下記のご予約が医療機関にて確定しましたのでお知らせします。</p><h3>予約内容</h3><ul><li>予約番号：RSV-2025-512903</li><li>医療機関：札幌大通クリニック</li><li>日時：2025/11/08(土) 09:00</li><li>受診者：山田 太郎／山田 花子</li></ul><p>当日は健康保険証・予診票をお持ちのうえご来院ください。</p>`},
+  {id:'N2', tag:'subsidy', tagLabel:'補助金', date:'2025/10/18', read:false,
+   title:'【受付】補助金申請を受け付けました（SUB-2025-220117）',
+   body:`<p>補助金申請を受け付けました。健保組合にて審査のうえ、結果をご連絡します。</p><ul><li>申請番号：SUB-2025-220117</li><li>受診者：山田 太郎</li><li>金額：3,800円</li></ul>`},
+  {id:'N3', tag:'subsidy', tagLabel:'補助金', date:'2025/10/06', read:true,
+   title:'【差戻し】補助金申請について確認のお願い（SUB-2025-118840）',
+   body:`<p>ご申請いただいた内容について、確認が必要なため差戻しとさせていただきました。</p><h3>差戻し理由</h3><p>領収証の金額が不鮮明なため、再アップロードをお願いします。</p><p>「履歴」から再申請いただけます。</p>`},
+  {id:'N4', tag:'info', tagLabel:'お知らせ', date:'2025/10/01', read:true,
+   title:'2025-2026シーズン インフルエンザ予防接種の予約を開始しました',
+   body:`<p>2025-2026シーズンのインフルエンザ予防接種の予約受付を開始しました。流行前の早めの接種をおすすめします。</p>`},
+];
+
+/* ============================ 画面遷移 ============================ */
+const RESERVE_FLOW=['hospital','rcv','datetime','rcvinfo','confirm'];
+function goTo(name){
+  closeMenu(); closeHokenHelp(); closeContact(); closeDoc(); closeAreaDone(); closeSubCal(); closeActModal();
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById('screen-'+name); if(el) el.classList.add('active');
+  const stack=document.getElementById('topStack'), bar=document.getElementById('actionBar'), nav=document.getElementById('bottomNav'), fab=document.getElementById('hosSearchFab');
+  closeSearchSheet(); closeCalendar();
+  if(name==='login'){ stack.style.display='none'; bar.classList.remove('show'); nav.classList.add('hide'); fab.style.display='none'; hideAuxBars(); window.scrollTo({top:0,behavior:'instant'}); return; }
+  stack.style.display='block';
+  fab.style.display=(name==='hospital')?'flex':'none';
+  nav.classList.toggle('with-fab', name==='hospital');
+  if(name==='datetime') renderDatetime();
+  if(name==='rcvinfo') renderRcvInfo();
+  if(name==='subsidy') renderSubsidy();
+  if(name==='history') renderHistory();
+  if(name==='notification') renderNotifs();
+  if(name==='home') renderHome();
+  const navOf={home:'home',rcv:'reserve',hospital:'reserve',datetime:'reserve',rcvinfo:'reserve',confirm:'reserve',done:'reserve',
+    subsidy:'subsidy','subdone':'subsidy',history:'history','history-detail':'history',notification:'','notification-detail':''};
+  const nv=navOf[name]||''; document.querySelectorAll('.nav-item').forEach(n=>n.classList.toggle('active', n.dataset.nav===nv));
+  hideAuxBars();
+  if(['rcv','datetime','rcvinfo','confirm'].includes(name)){ bar.classList.add('show'); nav.classList.add('hide'); setupActionBar(name); }
+  else if(name==='subsidy'){ nav.classList.add('hide'); document.getElementById('subBar').classList.add('show'); }
+  else if(name==='done'||name==='subdone'){ nav.classList.add('hide'); document.getElementById('doneBar').classList.add('show'); }
+  else if(name==='history-detail'){ nav.classList.add('hide'); document.getElementById('histBackBar').classList.add('show'); }
+  else if(name==='notification-detail'){ nav.classList.add('hide'); document.getElementById('notifBackBar').classList.add('show'); }
+  else { bar.classList.remove('show'); nav.classList.remove('hide'); }
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function hideAuxBars(){
+  document.getElementById('actionBar').classList.remove('show');
+  ['doneBar','subBar','histBackBar','notifBackBar'].forEach(id=>document.getElementById(id).classList.remove('show'));
+}
+
+/* ============================ ログイン／メニュー ============================ */
+function pickGender(btn){ btn.parentElement.querySelectorAll('.seg-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); }
+function doLogin(){
+  const hs=document.getElementById('loginHokensha').value.trim();
+  const kg=document.getElementById('loginKigo').value.trim();
+  const bg=document.getElementById('loginBango').value.trim();
+  const kana=document.getElementById('loginKana').value.trim();
+  const birth=document.getElementById('loginBirth').value;
+  const err=document.getElementById('loginError');
+  if(!hs||!kg||!bg||!kana||!birth){ err.style.display='flex'; err.innerHTML='<span>⚠️</span><div>すべての必須項目を入力してください。</div>'; return; }
+  if(!/^[ァ-ヶー\u3000\s]+$/.test(kana)){ err.style.display='flex'; err.innerHTML='<span>⚠️</span><div>氏名（カナ）は全角カタカナでご入力ください。</div>'; return; }
+  err.style.display='none';
+  goTo('home');
+}
+function doLogout(){ closeMenu(); goTo('login'); }
+function openMenu(){ document.getElementById('menuOverlay').classList.add('show'); document.getElementById('menuDrawer').classList.add('show'); }
+function closeMenu(){ const o=document.getElementById('menuOverlay'),d=document.getElementById('menuDrawer'); if(o)o.classList.remove('show'); if(d)d.classList.remove('show'); }
+function navMenu(name){ closeMenu(); goTo(name); }
+function openHokenHelp(){ document.getElementById('hokenOverlay').classList.add('show'); document.getElementById('hokenSheet').classList.add('show'); }
+function closeHokenHelp(){ document.getElementById('hokenOverlay').classList.remove('show'); document.getElementById('hokenSheet').classList.remove('show'); }
+function openContact(){ goTo('contact'); }
+function closeContact(){ /* お問い合わせはインライン画面に変更（シートは廃止） */ }
+function refreshContactBtn(){ const b=document.getElementById('cfSubmit'); if(b)b.disabled=!document.getElementById('cfAgree').checked; }
+function submitContact(){ alert('（デモ）お問い合わせを送信しました。担当者より順次ご返信いたします。'); goTo('home'); }
+
+/* ============================ ホーム ============================ */
+function renderHome(){
+  document.getElementById('homeGreeting').textContent='こんにちは、'+MEMBERS[0].name.split(' ')[0]+' さま';
+  const unread=NOTIFS.filter(n=>!n.read).length;
+  document.getElementById('notifBadge').innerHTML = unread? ` <b style="color:#fff;background:var(--red);border-radius:999px;padding:0 6px;font-size:10px;">${unread}</b>`:'';
+  // インフル機能ゲート（健保単位）：本デモではON
+  document.getElementById('gateBox').innerHTML='';
+}
+
+/* ============================ エリア設定 ============================ */
+function saveArea(){ openAreaDone(); }
+function openAreaDone(){ document.getElementById('areaDoneOverlay').classList.add('show'); document.getElementById('areaDoneModal').classList.add('show'); }
+function closeAreaDone(){ document.getElementById('areaDoneOverlay').classList.remove('show'); document.getElementById('areaDoneModal').classList.remove('show'); }
+function areaDoneGo(){ closeAreaDone(); startReserve(); }
+
+/* ============================ 予約 4ステップ ============================ */
+let RES=null;
+let FILTERS={};
+function startReserve(){ RES={receivers:new Set(), hospital:null, date:null, time:null, vaccine:'v_std', tempDate:null, tel:'090-1234-5678', email:'taro.yamada@example.com', message:''}; FILTERS={}; SS_DATE=''; renderHospital(); goTo('hospital');
+  const t=document.getElementById('resTel'), e=document.getElementById('resEmail'), msg=document.getElementById('resMessage');
+  if(t)t.value=RES.tel; if(e)e.value=RES.email; if(msg)msg.value='';
+}
+function stepHtml(active){ return ''; }
+/* STEP1 受診者 */
+function renderRcv(){
+  document.getElementById('stepsRcv').innerHTML=stepHtml(0);
+  document.getElementById('rcvList').innerHTML=MEMBERS.map(m=>{
+    const sel=RES.receivers.has(m.id);
+    const ini=m.name.replace(/\s/g,'').slice(0,1);
+    return `<div class="rcv-row ${sel?'sel':''}" onclick="toggleRcv('${m.id}')">
+      <span class="rcv-check"></span>
+      <span class="rcv-avatar ${m.gender==='女性'?'f':''}">${ini}</span>
+      <span class="rcv-text"><span class="rcv-name">${m.name}<span class="rcv-rel">${m.rel}</span></span>
+      <span class="rcv-sub">${m.kana} ／ ${m.birth}（${age(m.birth)}歳）</span></span>
+    </div>`;
+  }).join('');
+  const ab=document.getElementById('abNext'); if(ab && document.getElementById('screen-rcv').classList.contains('active')) ab.disabled=RES.receivers.size===0;
+  renderVaccine(); refreshRcvBar();
+}
+function toggleRcv(id){ if(RES.receivers.has(id))RES.receivers.delete(id); else RES.receivers.add(id); renderRcv(); }
+function receiverNames(){ return MEMBERS.filter(m=>RES.receivers.has(m.id)).map(m=>m.name); }
+/* STEP2 医療機関 */
+function buildAvail(seed){
+  const base=new Date(2025,9,6); const dow=['日','月','火','水','木','金','土']; const out=[];
+  for(let i=0;i<14;i++){ const d=new Date(base); d.setDate(base.getDate()+i); let st='ok';
+    if(d.getDay()===0) st='full'; else if(((i*3+seed*2)%5)===0) st='few';
+    out.push({md:(d.getMonth()+1)+'/'+d.getDate(),dow:dow[d.getDay()],w:d.getDay(),status:st}); }
+  return out;
+}
+function availStrip(seed){ const mk={ok:'○',few:'△',full:'×'}; return buildAvail(seed).map(c=>`<div class="av-cell"><span class="av-md">${c.md}</span><span class="av-dow ${c.w===0?'sun':(c.w===6?'sat':'')}">${c.dow}</span><span class="av-mark ${c.status}">${mk[c.status]}</span></div>`).join(''); }
+function renderHospital(){
+  const terms=[];
+  if(FILTERS.area) terms.push(FILTERS.area.city);
+  if(FILTERS.pref) terms.push(FILTERS.pref);
+  if(FILTERS.city) terms.push(FILTERS.city);
+  if(FILTERS.keyword) terms.push(FILTERS.keyword);
+  renderHospitalList(terms);
+  renderHosFilters();
+}
+function renderHospitalList(terms){
+  terms=(terms||[]).filter(Boolean);
+  const prefMap={'札幌市中央区':'北海道','千葉市美浜区':'千葉県','豊島区':'東京都'};
+  const list=HOSPITALS.filter(h=>{
+    const hay=h.name+h.area+h.desc+h.station+h.addr+(prefMap[h.area]||'');
+    return terms.every(t=>hay.includes(t));
+  }).sort((a,b)=>a.avgDays-b.avgDays);
+  const box=document.getElementById('hospitalList');
+  if(list.length===0){ box.innerHTML='<div class="search-empty">条件に一致する医療機関が見つかりませんでした</div>'; return; }
+  box.innerHTML=list.map(h=>`
+    <div class="fac-card">
+      <div class="fac-name"><span class="bar"></span>${h.name}</div>
+      <div class="fac-desc">${h.desc}</div>
+      <div class="fac-hero" style="background:${h.grad}"><span>${h.ico}</span></div>
+      <div class="fac-meta">
+        <div class="fac-rows"><div class="fac-row">🏠 ${h.addr}</div><div class="fac-row">📞 ${h.tel}</div><div class="fac-row">🚉 ${h.station}</div></div>
+        <div class="fac-avg"><span class="fav-ico">📅</span><span class="fav-lbl">予約確定までの平均日数</span><span class="fav-num">約${h.avgDays}日</span></div>
+      </div>
+      <div class="fac-course" onclick="selectHospital('${h.id}')">
+        <div class="fc-top"><div class="fc-name">インフルエンザ予防接種</div><div class="fc-price">${h.price.toLocaleString()}<span>円</span></div></div>
+        <div class="fc-tags"><span class="ftag blue">提携医療機関</span><span class="ftag green">健保補助適用後</span></div>
+        <div class="fc-summary">4価不活化ワクチン／所要時間 約15分</div>
+        <div class="fc-avail-label">直近の空き枠 <span class="swipe-hint">← スワイプで14日分 →</span></div>
+        <div class="fc-avail-wrap" onclick="event.stopPropagation()">
+          <div class="fc-avail" onscroll="updateAvailThumb(this)">${availStrip(h.seed)}</div>
+          <div class="fc-fade fc-fade-l"></div><div class="fc-fade fc-fade-r"></div><div class="fc-chevron">›</div>
+          <div class="fc-track"><div class="fc-thumb"></div></div>
+        </div>
+        <div class="fc-go">この医療機関で予約に進む</div>
+      </div>
+    </div>`).join('');
+  requestAnimationFrame(()=>document.querySelectorAll('#hospitalList .fc-avail').forEach(updateAvailThumb));
+}
+/* ---- 医療機関 検索ボトムシート ---- */
+const USER_HOME_CITY='千葉市美浜区', USER_WORK_CITY='豊島区';
+function openSearchSheet(){ document.getElementById('sheetOverlay').classList.add('show'); document.getElementById('searchSheet').classList.add('show'); }
+function closeSearchSheet(){ document.getElementById('sheetOverlay').classList.remove('show'); document.getElementById('searchSheet').classList.remove('show'); }
+function setSearchArea(){
+  const v=document.getElementById('ssArea').value;
+  document.getElementById('ssPref').value='指定なし';
+  document.getElementById('ssCity').value='指定しない';
+}
+function clearSearchSheet(){
+  document.getElementById('ssArea').value='none';
+  document.getElementById('ssPref').value='指定なし';
+  document.getElementById('ssCity').value='指定しない';
+  document.getElementById('ssKeyword').value='';
+  SS_DATE=''; updateDateField();
+}
+function runHosSearch(){
+  const areaSel=document.getElementById('ssArea'); const area=areaSel.value;
+  const areaLabel=areaSel.options[areaSel.selectedIndex].text;
+  const pref=document.getElementById('ssPref').value;
+  const city=document.getElementById('ssCity').value;
+  const kw=document.getElementById('ssKeyword').value.trim();
+  FILTERS={};
+  if(area && area!=='none'){
+    FILTERS.area={label:areaLabel.replace(/^\S+\s+/,''), icon:(area==='work'?'🏢':'🏠'), city:(area==='work'?USER_WORK_CITY:USER_HOME_CITY)};
+  } else {
+    if(pref && pref!=='指定なし') FILTERS.pref=pref;
+    if(city && city!=='指定しない') FILTERS.city=city;
+  }
+  if(kw) FILTERS.keyword=kw;
+  if(SS_DATE) FILTERS.date=SS_DATE;
+  renderHospital();
+  closeSearchSheet();
+}
+function renderHosFilters(){
+  const bar=document.getElementById('hosFilters'); if(!bar) return;
+  const chips=[];
+  if(FILTERS.area) chips.push({k:'area',ic:FILTERS.area.icon,label:FILTERS.area.label});
+  if(FILTERS.pref) chips.push({k:'pref',ic:'📍',label:FILTERS.pref});
+  if(FILTERS.city) chips.push({k:'city',ic:'🏙',label:FILTERS.city});
+  if(FILTERS.keyword) chips.push({k:'keyword',ic:'🔎',label:FILTERS.keyword});
+  if(FILTERS.date) chips.push({k:'date',ic:'📅',label:FILTERS.date});
+  if(chips.length===0){ bar.style.display='none'; bar.innerHTML=''; return; }
+  bar.style.display='block';
+  bar.innerHTML='<div class="filt-head">🔍 検索条件</div><div class="filt-chips">'+
+    chips.map(c=>`<span class="filt-chip"><span class="fc-ic">${c.ic}</span>${escapeHtml(c.label)}<button onclick="removeHosFilter('${c.k}')" aria-label="削除">✕</button></span>`).join('')+'</div>';
+}
+function removeHosFilter(key){ delete FILTERS[key]; renderHospital(); }
+/* ---- 接種可能日カレンダー（期間選択） ---- */
+let SS_DATE='';
+let CAL={vy:2025, vm:9, start:null, end:null};
+function updateDateField(){ const t=document.getElementById('ssDateText'); if(!t)return; if(SS_DATE){ t.textContent=SS_DATE; t.classList.remove('ph'); } else { t.textContent='日付を選択'; t.classList.add('ph'); } }
+function calFmt(d){ return d.getFullYear()+'/'+String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getDate()).padStart(2,'0'); }
+function openCalendar(){ if(CAL.start){ CAL.vy=CAL.start.getFullYear(); CAL.vm=CAL.start.getMonth(); } renderCalendar(); document.getElementById('calOverlay').classList.add('show'); document.getElementById('calModal').classList.add('show'); }
+function closeCalendar(){ document.getElementById('calOverlay').classList.remove('show'); document.getElementById('calModal').classList.remove('show'); }
+function calShift(n){ let m=CAL.vm+n,y=CAL.vy; if(m<0){m=11;y--;}else if(m>11){m=0;y++;} CAL.vm=m; CAL.vy=y; renderCalendar(); }
+function pickCalDate(y,m,d){ const p=new Date(y,m,d); if(!CAL.start||(CAL.start&&CAL.end)){ CAL.start=p; CAL.end=null; } else { if(p<CAL.start){ CAL.end=CAL.start; CAL.start=p; } else CAL.end=p; } renderCalendar(); }
+function clearCalendar(){ CAL.start=null; CAL.end=null; renderCalendar(); }
+function confirmCalendar(){ if(!CAL.start)return; const s=calFmt(CAL.start),e=calFmt(CAL.end||CAL.start); SS_DATE=(s===e)?s:(s+' 〜 '+e); updateDateField(); closeCalendar(); }
+function renderCalendar(){
+  document.getElementById('calTitle').textContent=CAL.vy+'年'+(CAL.vm+1)+'月';
+  const hint=document.getElementById('calHint');
+  if(CAL.start&&CAL.end){ hint.textContent=calFmt(CAL.start)+' 〜 '+calFmt(CAL.end); }
+  else if(CAL.start){ hint.textContent='終了日を選択してください（同じ日も可）'; }
+  else { hint.textContent='開始日を選択してください'; }
+  document.getElementById('calConfirm').disabled=!CAL.start;
+  const first=new Date(CAL.vy,CAL.vm,1).getDay(); const days=new Date(CAL.vy,CAL.vm+1,0).getDate();
+  const sStr=CAL.start?calFmt(CAL.start):null, eStr=CAL.end?calFmt(CAL.end):null;
+  let html=''; for(let i=0;i<first;i++) html+='<span class="cal-day empty"></span>';
+  for(let d=1;d<=days;d++){ const cur=new Date(CAL.vy,CAL.vm,d); const cs=calFmt(cur); const dow=cur.getDay();
+    let cls='cal-day'; if(dow===0)cls+=' sun'; if(dow===6)cls+=' sat';
+    const isStart=sStr===cs, isEnd=eStr===cs; const inRange=CAL.start&&CAL.end&&cur>=CAL.start&&cur<=CAL.end;
+    if(isStart||isEnd)cls+=' sel'; if(inRange){ cls+=' inrange'; if(isStart)cls+=' r-start'; if(isEnd)cls+=' r-end'; }
+    html+=`<button class="${cls}" onclick="pickCalDate(${CAL.vy},${CAL.vm},${d})"><span class="d">${d}</span></button>`; }
+  document.getElementById('calGrid').innerHTML=html;
+}
+function updateAvailThumb(el){ const w=el.parentElement; if(!w)return; const t=w.querySelector('.fc-thumb'),fl=w.querySelector('.fc-fade-l'),fr=w.querySelector('.fc-fade-r'),ch=w.querySelector('.fc-chevron'); const max=el.scrollWidth-el.clientWidth;
+  if(t){ const wp=Math.max(18,Math.min(100,el.clientWidth/el.scrollWidth*100)); t.style.width=wp+'%'; const r=max>0?el.scrollLeft/max:0; t.style.marginLeft=(r*(100-wp))+'%'; }
+  if(fl)fl.style.opacity=el.scrollLeft>4?'1':'0'; const more=(max-el.scrollLeft)>4; if(fr)fr.style.opacity=more?'1':'0'; if(ch)ch.style.opacity=more?'1':'0'; }
+function selectHospital(id){ RES.hospital=HOSPITALS.find(h=>h.id===id); RES.date=null; RES.time=null; renderDatetime(); goTo('datetime'); }
+/* STEP3 日時・ワクチン */
+const DOW=['日','月','火','水','木','金','土'];
+const TIMES=['9:00','9:30','10:00','10:30','11:00','11:30','13:30','14:00','14:30','15:00','15:30','16:00'];
+let DT={vy:2025,vm:9,tempDate:null};
+function dtStatus(y,m,d){ const k=(d*3+(m+1)*7+y)%11; if(k===2||k===5)return 'none'; if(k===8)return 'full'; return 'ok'; }
+function timeStatus(y,m,d,ti){ const k=(d*5+(m+1)*3+ti*7)%9; if(k===1||k===4)return 'full'; if(k===7)return 'few'; return 'ok'; }
+function renderDatetime(){
+  document.getElementById('stepsDatetime').innerHTML=stepHtml(2);
+  const h=RES.hospital;
+  document.getElementById('dtHospital').innerHTML=`<div class="cc-fac">${h.area}</div><div class="cc-course">${h.name}</div><div class="cc-price">接種費用 <b>${h.price.toLocaleString()}円</b>／受診者1人あたり</div>`;
+  document.getElementById('dtMonth').textContent=`${DT.vy}年${DT.vm+1}月`;
+  const first=new Date(DT.vy,DT.vm,1).getDay(); const dim=new Date(DT.vy,DT.vm+1,0).getDate();
+  let cells=''; for(let i=0;i<first;i++) cells+='<div class="dt-cell empty"></div>';
+  for(let d=1;d<=dim;d++){ const st=dtStatus(DT.vy,DT.vm,d); const dow=new Date(DT.vy,DT.vm,d).getDay();
+    const isSel=RES.date&&RES.date.y===DT.vy&&RES.date.m===DT.vm&&RES.date.d===d;
+    const isTemp=DT.tempDate&&DT.tempDate.y===DT.vy&&DT.tempDate.m===DT.vm&&DT.tempDate.d===d;
+    const selectable=st==='ok';
+    const cls=`dt-cell ${st} ${isSel?'picked':''} ${isTemp?'temp':''} ${dow===0?'sun':''} ${dow===6?'sat':''}`;
+    const mark=st==='none'?'×':'○';
+    cells+=`<div class="${cls}" ${selectable?`onclick="dtPick(${d})"`:''}><span class="dt-d">${d}</span><span class="dt-mk">${mark}</span></div>`; }
+  document.getElementById('dtGrid').innerHTML=cells;
+  renderTimePanel();
+  const ab=document.getElementById('abNext'); if(ab && document.getElementById('screen-datetime').classList.contains('active')) ab.disabled=!(RES.date&&RES.time);
+}
+function renderTimePanel(){
+  const wrap=document.getElementById('dtTimeWrap');
+  if(!DT.tempDate && !RES.time){ wrap.innerHTML=''; return; }
+  const t=DT.tempDate||RES.date; if(!t){ wrap.innerHTML=''; return; }
+  const {y,m,d}=t;
+  const slots=TIMES.map((tm,ti)=>{ const st=timeStatus(y,m,d,ti); const blocked=st==='full';
+    const sel=RES.time&&RES.date&&RES.date.y===y&&RES.date.m===m&&RES.date.d===d&&RES.time===tm;
+    return `<div class="ts-slot ${st} ${sel?'sel':''}" ${blocked?'':`onclick="dtPickTime('${tm}')"`}><span class="ts-time">${tm}</span></div>`; }).join('');
+  wrap.innerHTML=`<div class="panel dt-time"><div class="dt-time-head"><span class="dch-ttl">📅 時間帯を選択 <span class="ts-date">（${m+1}/${d}）</span></span><button class="dt-time-close" onclick="dtCancelTime()">✕</button></div><div class="ts-grid">${slots}</div></div>`;
+}
+function dtShift(n){ const dt=new Date(DT.vy,DT.vm+n,1); DT.vy=dt.getFullYear(); DT.vm=dt.getMonth(); renderDatetime(); }
+function dtPick(d){ DT.tempDate={y:DT.vy,m:DT.vm,d}; renderDatetime(); }
+function dtPickTime(t){ const {y,m,d}=DT.tempDate||RES.date; RES.date={y,m,d}; RES.time=t; DT.tempDate=null; renderDatetime(); }
+function dtCancelTime(){ DT.tempDate=null; renderDatetime(); }
+function renderVaccine(){
+  document.getElementById('vaccineList').innerHTML=VACCINES.map(v=>`
+    <div class="gr-row ${RES.vaccine===v.id?'sel':''}" onclick="setVaccine('${v.id}')">
+      <span class="gr-radio"></span>
+      <span class="gr-text"><span class="gr-ttl">${v.name}</span><span class="gr-desc">${v.desc}</span></span>
+      <span class="gr-price ${v.price?'plus':'zero'}">${v.price?('+'+v.price.toLocaleString()+'円'):'¥0'}</span>
+    </div>`).join('');
+}
+function setVaccine(id){ RES.vaccine=id; renderVaccine(); refreshRcvBar(); }
+function unitPrice(){ return RES.hospital.price + (vaccineById(RES.vaccine).price||0); }
+function totalPrice(){ return unitPrice()*RES.receivers.size; }
+function refreshRcvBar(){
+  const el=document.getElementById('rcvPayBar'); if(!el) return;
+  el.innerHTML=`<span class="pb-label">窓口負担額（${RES.receivers.size}名分）</span><span class="pb-amt"><b>${totalPrice().toLocaleString()}</b> 円<span class="pb-tax">（税込・健保補助適用後）</span></span>`;
+}
+function dtLabel(){ if(!RES.date||!RES.time)return '未選択'; const {y,m,d}=RES.date; return `${y}/${String(m+1).padStart(2,'0')}/${String(d).padStart(2,'0')}(${DOW[new Date(y,m,d).getDay()]}) ${RES.time}`; }
+/* STEP4 受診者情報 */
+function renderRcvInfo(){
+  const names=receiverNames();
+  document.getElementById('infoReceivers').innerHTML=
+    `<div class="os-row top"><span class="k">受診者</span><span class="v"><div class="rcv-chips">${names.map(n=>`<span class="rcv-chip">${n}</span>`).join('')||'未選択'}</div></span></div>`+
+    `<div class="os-row"><span class="k">医療機関</span><span class="v">${RES.hospital?RES.hospital.name:'―'}</span></div>`+
+    `<div class="os-row"><span class="k">日時</span><span class="v">${dtLabel()}</span></div>`;
+  const t=document.getElementById('resTel'), e=document.getElementById('resEmail'), msg=document.getElementById('resMessage');
+  if(t)t.value=RES.tel||''; if(e)e.value=RES.email||''; if(msg)msg.value=RES.message||'';
+}
+/* STEP4 確認 */
+function renderConfirm(){
+  document.getElementById('stepsConfirm').innerHTML=stepHtml(3);
+  const names=receiverNames();
+  document.getElementById('confirmBody').innerHTML=`
+    <div class="dsec"><div class="dsec-title">👥 受診者（${names.length}名）</div>
+      <div class="rcv-chips">${names.map(n=>`<span class="rcv-chip">${n}</span>`).join('')}</div></div>
+    <div class="dsec"><div class="dsec-title">🏥 医療機関・日時</div>
+      <div class="drow"><span class="k">医療機関</span><span class="v">${RES.hospital.name}</span></div>
+      <div class="drow"><span class="k">所在地</span><span class="v" style="font-size:12px;">${RES.hospital.addr}</span></div>
+      <div class="drow"><span class="k">希望日時</span><span class="v">${dtLabel()}</span></div>
+      <div class="drow"><span class="k">ワクチン</span><span class="v">${vaccineById(RES.vaccine).name}</span></div>
+    </div>
+    <div class="dsec"><div class="dsec-title">💴 窓口負担額</div>
+      <div class="price-box">
+        <div class="pr"><span>接種費用 健保補助適用後（${unitPrice().toLocaleString()}円 × ${names.length}名）</span><span>¥${totalPrice().toLocaleString()}</span></div>
+        <div class="pr total"><span>窓口負担額</span><span>¥${totalPrice().toLocaleString()}</span></div>
+      </div></div>
+    <div class="dsec"><div class="dsec-title">📝 受診者情報</div>
+      <div class="drow"><span class="k">電話番号</span><span class="v">${escapeHtml(RES.tel)}</span></div>
+      <div class="drow"><span class="k">メール</span><span class="v" style="font-size:12px;">${escapeHtml(RES.email)}</span></div>
+      <div class="drow"><span class="k">問診・申送り</span><span class="v" style="white-space:pre-wrap;font-size:12px;">${RES.message?escapeHtml(RES.message):'特になし'}</span></div>
+    </div>`;
+}
+function escapeHtml(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+/* アクションバー */
+let _abNext=null,_abBack=null;
+function setupActionBar(name){
+  const next=document.getElementById('abNext'),back=document.getElementById('abBack');
+  next.disabled=false; next.classList.add('btn-primary'); next.classList.remove('btn-success'); back.style.flex='';
+  if(name==='hospital'){ back.textContent='中止'; _abBack=()=>goTo('home'); next.textContent='医療機関を選択'; next.disabled=true; _abNext=()=>{}; }
+  else if(name==='rcv'){ const editing=RES&&RES.editId; back.textContent=editing?'履歴一覧へ戻る':'戻る'; if(editing) back.style.flex='0 0 150px'; _abBack=()=> editing ? goTo('history') : goTo('datetime'); next.textContent='受診者情報へ'; _abNext=()=>{
+      if(RES.receivers.size===0){alert('受診者を1人以上選択してください。');return;}
+      renderRcvInfo(); goTo('rcvinfo');
+    }; next.disabled=RES.receivers.size===0; }
+  else if(name==='datetime'){ const editing=RES&&RES.editId; back.textContent='戻る'; _abBack=()=> editing ? goTo('history') : goTo('hospital'); next.textContent= editing ? '変更を完了' : '受診者選択へ'; _abNext=()=>{ if(!(RES.date&&RES.time)){alert('希望日時を選択してください。');return;} if(editing){ submitReserve(); } else { renderRcv(); goTo('rcv'); } }; next.disabled=!(RES.date&&RES.time); }
+  else if(name==='rcvinfo'){ back.textContent='戻る'; _abBack=()=>goTo('rcv'); next.textContent='内容を確認'; _abNext=()=>{
+      const tel=document.getElementById('resTel').value.trim(), email=document.getElementById('resEmail').value.trim();
+      if(!tel||!email){alert('電話番号とメールアドレスをご入力ください。');return;}
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){alert('メールアドレスの形式をご確認ください。');return;}
+      RES.tel=tel; RES.email=email; RES.message=document.getElementById('resMessage').value.trim();
+      renderConfirm(); goTo('confirm');
+    }; }
+  else if(name==='confirm'){ back.textContent='戻る'; _abBack=()=>goTo('rcvinfo'); next.textContent='予約申込'; _abNext=()=>submitReserve(); }
+}
+function abNextFn(){ if(_abNext)_abNext(); }
+function abBackFn(){ if(_abBack)_abBack(); }
+function submitReserve(){
+  // 受診者全員の再認証（POST /api/members/auth-bulk 模擬）→ 成功時のみ登録／更新
+  const btn=document.getElementById('abNext'); btn.disabled=true; btn.textContent='受診者を再認証中…';
+  const editing=!!RES.editId;
+  setTimeout(()=>{
+    const names=receiverNames();
+    let no=RES.editId;
+    const split = editing && RES.keepRemaining && RES.keepRemaining.length>0;
+    if(editing && !split){
+      const h=RESV.find(x=>x.id===RES.editId);
+      if(h){ h.hospital=RES.hospital.name; h.date=dtLabel(); h.vaccine=vaccineById(RES.vaccine).name; h.receivers=names; h.pay=totalPrice();
+        h.tel=RES.tel; h.email=RES.email; h.message=RES.message; h.status='pending'; h.statusLabel='仮予約'; }
+      NOTIFS.unshift({id:'N'+Date.now(), tag:'confirm', tagLabel:'予約', date:'2025/10/21', read:false,
+        title:`【変更】予約内容を変更しました（${no}）`,
+        body:`<p>予約内容を変更しました。医療機関の確定後、確定メールをお送りします。</p><ul><li>予約番号：${no}</li><li>医療機関：${escapeHtml(RES.hospital.name)}</li><li>日時：${dtLabel()}</li><li>受診者：${names.join('／')}</li></ul>`});
+    } else if(split){
+      // 元予約は残りの受診者で継続、変更分は新しい予約として登録
+      const orig=RESV.find(x=>x.id===RES.editId);
+      if(orig){ orig.receivers=RES.keepRemaining.slice(); orig.pay=RES.splitUnit*orig.receivers.length; }
+      no='RSV-2025-'+Math.floor(100000+Math.random()*900000);
+      RESV.unshift({id:no, kind:'res', status:'pending', statusLabel:'仮予約', appliedAt:'2025/10/21',
+        hospital:RES.hospital.name, date:dtLabel(), vaccine:vaccineById(RES.vaccine).name, receivers:names, pay:totalPrice(),
+        tel:RES.tel, email:RES.email, message:RES.message});
+      NOTIFS.unshift({id:'N'+Date.now(), tag:'confirm', tagLabel:'予約', date:'2025/10/21', read:false,
+        title:`【変更】選択した受診者の予約を変更しました（${no}）`,
+        body:`<p>選択した受診者の予約内容を変更しました（新しい予約番号で受け付けました）。</p><ul><li>変更後の予約番号：${no}</li><li>変更分の受診者：${names.join('／')}</li><li>医療機関：${escapeHtml(RES.hospital.name)}</li><li>日時：${dtLabel()}</li><li>元予約（${RES.editId}）で継続：${RES.keepRemaining.join('／')}</li></ul>`});
+    } else {
+      no='RSV-2025-'+Math.floor(100000+Math.random()*900000);
+      RESV.unshift({id:no, kind:'res', status:'pending', statusLabel:'仮予約', appliedAt:'2025/10/21',
+        hospital:RES.hospital.name, date:dtLabel(), vaccine:vaccineById(RES.vaccine).name, receivers:names, pay:totalPrice(),
+        tel:RES.tel, email:RES.email, message:RES.message});
+    }
+    document.getElementById('doneNo').textContent=no;
+    document.querySelector('#screen-done .done-hero h2').textContent = editing ? '予約内容を変更しました' : '仮予約を受け付けました';
+    document.getElementById('doneSummary').innerHTML=`
+      <div class="drow"><span class="k">受診者</span><span class="v">${names.join('／')}</span></div>
+      <div class="drow"><span class="k">医療機関</span><span class="v">${RES.hospital.name}</span></div>
+      <div class="drow"><span class="k">希望日時</span><span class="v">${dtLabel()}</span></div>
+      <div class="drow"><span class="k">ワクチン</span><span class="v">${vaccineById(RES.vaccine).name}</span></div>
+      <div class="drow"><span class="k">窓口負担額</span><span class="v">¥${totalPrice().toLocaleString()}</span></div>`+
+      (split?`<div class="drow"><span class="k">元予約で継続</span><span class="v">${RES.keepRemaining.join('／')}</span></div>`:'');
+    btn.textContent='予約申込';
+    goTo('done');
+  },900);
+}
+
+/* ============================ 補助金申請（提携外・複数人同時／共通入力対応） ============================ */
+let SUB=null;
+function startSubsidy(){ SUB={sel:new Set(), common:true, sharedReceipt:false, shared:{hospital:'',date:'',file:null,ocr:null}, items:{}, editId:null}; renderSubsidy(); goTo('subsidy'); }
+function renderSubsidy(){
+  const list=document.getElementById('subRcvList');
+  list.innerHTML=MEMBERS.map(m=>{
+    const sel=SUB.sel.has(m.id); const ini=m.name.replace(/\s/g,'').slice(0,1);
+    return `<div class="rcv-row ${sel?'sel':''}" onclick="toggleSubRcv('${m.id}')">
+      <span class="rcv-check"></span>
+      <span class="rcv-avatar ${m.gender==='女性'?'f':''}">${ini}</span>
+      <span class="rcv-text"><span class="rcv-name">${m.name}<span class="rcv-rel">${m.rel}</span></span>
+      <span class="rcv-sub">${m.kana} ／ ${m.birth}（${age(m.birth)}歳）</span></span>
+    </div>`;
+  }).join('');
+  renderModeSel();
+  renderCommon();
+  renderSubItems();
+  document.getElementById('subEditBanner').innerHTML = SUB.editId
+    ? `<div class="edit-banner"><span class="eb-ico">✎</span><div><b>差戻し分の再申請</b><span>申請番号：${SUB.editId}</span></div></div>` : '';
+  updateSubmit();
+}
+function effCommon(){ return SUB.sel.size<=1 ? true : SUB.common; }
+function renderModeSel(){
+  const el=document.getElementById('subModeSel');
+  if(SUB.sel.size<2){ el.innerHTML=''; return; }
+  el.innerHTML=`<div class="sec-label" style="margin-top:4px;">申請のしかた</div>
+    <div class="seg" style="margin-bottom:15px;">
+      <button type="button" class="seg-btn ${SUB.common?'active':''}" onclick="setSubMode(true)">同じ医療機関・同じ日<br><span style="font-size:10.5px;font-weight:600;">（共通入力）</span></button>
+      <button type="button" class="seg-btn ${SUB.common?'':'active'}" onclick="setSubMode(false)">受診者ごとに別施設<br><span style="font-size:10.5px;font-weight:600;">（個別入力）</span></button>
+    </div>`;
+}
+function setSubMode(common){ SUB.common=common; renderSubsidy(); }
+function toggleSubRcv(id){
+  if(SUB.sel.has(id)){ SUB.sel.delete(id); delete SUB.items[id]; }
+  else { SUB.sel.add(id); if(!SUB.items[id]) SUB.items[id]={hospital:'',date:'',amount:'',file:null,ocr:null}; }
+  renderSubsidy();
+}
+function uploadBtns(onchangeFn){
+  return `<div class="up-btns">
+    <label class="btn btn-primary up-btn">📷 カメラで撮影<input type="file" accept="image/*" capture="environment" onchange="${onchangeFn}"></label>
+    <label class="btn btn-ghost up-btn">🖼 ファイルを選択<input type="file" accept="image/jpeg,image/png,application/pdf" onchange="${onchangeFn}"></label>
+  </div>`;
+}
+function previewHtml(fileName, clearFn){
+  return fileName ? `<div class="up-preview"><span class="upp-ico">🧾</span><span class="upp-name">${escapeHtml(fileName)}</span><button class="upp-del" onclick="${clearFn}" aria-label="削除">✕</button></div>` : '';
+}
+/* 共通情報パネル（共通モード時のみ表示） */
+function renderCommon(){
+  const c=document.getElementById('subCommon');
+  if(SUB.sel.size===0 || !effCommon()){ c.innerHTML=''; return; }
+  const multi=SUB.sel.size>=2;
+  const title= multi ? '共通情報（医療機関・接種日）' : '医療機関・接種日';
+  const intro= multi ? '家族で同じ医療機関・同じ日に受診した場合の共通項目です。領収証が1枚にまとまっている場合はこちらにアップロードしてください（金額は受診者ごとに下の欄でご入力ください）。' : '受診した医療機関・接種日・領収証をご入力ください。';
+  c.innerHTML=`<div class="panel" style="margin-top:${SUB.sel.size>=2?'0':'15px'};"><div class="panel-head"><span class="ico">🏥</span><h2>${title}</h2></div><div class="panel-body">
+    <p class="form-intro">${intro}</p>
+    <div class="field"><label>医療機関名（提携外） <span class="req-badge">必須</span></label><input type="text" value="${escapeHtml(SUB.shared.hospital)}" placeholder="例：〇〇内科クリニック" oninput="onSharedField('hospital',this.value)"></div>
+    <div class="field"><label>接種日 <span class="req-badge">必須</span></label><button type="button" class="date-field" onclick="openSubCal('__shared')"><span id="dt-shared" class="${SUB.shared.date?'':'ph'}">${SUB.shared.date?fmtDateJp(SUB.shared.date):'日付を選択'}</span><span class="df-ico">📅</span></button></div>
+    <div class="field" style="margin-bottom:0;"><label>領収証画像（${multi?'家族分まとめて1枚':'1枚'}） <span class="req-badge">必須</span></label>
+      ${uploadBtns('onSharedFile(this)')}
+      <span class="field-note">JPEG / PNG / PDF（最大 10MB）${multi?'／受診者ごとに領収証が分かれている場合は「受診者ごとに別施設（個別入力）」を選んでください':''}</span>
+      <div id="pv-shared">${previewHtml(SUB.shared.file,'clearSharedFile()')}</div></div>
+  </div></div>`;
+}
+function renderSubItems(){
+  const box=document.getElementById('subItems');
+  if(SUB.sel.size===0){ box.innerHTML='<div class="search-empty">申請する受診者を選択してください</div>'; return; }
+  const common=effCommon();
+  box.innerHTML=[...SUB.sel].map(id=>{
+    const m=memberById(id); const it=SUB.items[id]||{};
+    let inner='';
+    if(common){
+      inner=`<div class="field" style="margin-bottom:0;"><label>金額（自己負担額・税込） <span class="req-badge">必須</span></label><input type="text" inputmode="numeric" value="${escapeHtml(it.amount||'')}" placeholder="例：3500" oninput="onItemField('${id}','amount',this.value)"><span class="field-note">領収証に記載の${m.name.split(' ')[0]}さん分の支払金額（円）をご入力ください</span></div>`;
+    } else {
+      inner=`<div class="field"><label>医療機関名（提携外） <span class="req-badge">必須</span></label><input type="text" value="${escapeHtml(it.hospital||'')}" placeholder="例：〇〇内科クリニック" oninput="onItemField('${id}','hospital',this.value)"></div>
+      <div class="field"><label>接種日 <span class="req-badge">必須</span></label><button type="button" class="date-field" onclick="openSubCal('${id}')"><span id="dt-${id}" class="${it.date?'':'ph'}">${it.date?fmtDateJp(it.date):'日付を選択'}</span><span class="df-ico">📅</span></button></div>
+      <div class="field"><label>金額（自己負担額・税込） <span class="req-badge">必須</span></label><input type="text" inputmode="numeric" value="${escapeHtml(it.amount||'')}" placeholder="例：3500" oninput="onItemField('${id}','amount',this.value)"><span class="field-note">領収証に記載の支払金額（円）をご入力ください</span></div>
+      <div class="field" style="margin-bottom:0;"><label>領収証画像 <span class="req-badge">必須</span></label>
+        ${uploadBtns(`onItemFile('${id}',this)`)}
+        <span class="field-note">JPEG / PNG / PDF（最大 10MB）</span>
+        <div id="pv-${id}">${previewHtml(it.file, `clearItemFile('${id}')`)}</div></div>`;
+    }
+    return `<div class="panel">
+      <div class="panel-head"><span class="ico">🧾</span><h2>${m.name}<span class="rcv-rel" style="margin-left:8px;">${m.rel}</span></h2></div>
+      <div class="panel-body">${inner}</div>
+    </div>`;
+  }).join('');
+}
+function fmtDateJp(iso){ const p=iso.replace(/\//g,'-').split('-'); const y=+p[0],m=+p[1]-1,d=+p[2]; return `${y}/${pad2(m+1)}/${pad2(d)}（${DOW[new Date(y,m,d).getDay()]}）`; }
+/* 共通フィールド */
+function onSharedField(key,val){ SUB.shared[key]=val; updateSubmit(); }
+function onSharedFile(input){
+  const f=input.files&&input.files[0]; if(!f)return;
+  if(f.size>10*1024*1024){ alert('ファイルサイズは10MBまでです。'); input.value=''; return; }
+  SUB.shared.file=f.name;
+  document.getElementById('pv-shared').innerHTML=previewHtml(f.name,'clearSharedFile()');
+  input.value=''; updateSubmit();
+}
+function clearSharedFile(){ SUB.shared.file=null; const e=document.getElementById('pv-shared'); if(e)e.innerHTML=''; updateSubmit(); }
+function onItemField(id,key,val){ if(!SUB.items[id])return; SUB.items[id][key]=val; updateSubmit(); }
+function onItemFile(id,input){
+  const f=input.files&&input.files[0]; if(!f)return;
+  if(f.size>10*1024*1024){ alert('ファイルサイズは10MBまでです。'); input.value=''; return; }
+  SUB.items[id].file=f.name;
+  document.getElementById('pv-'+id).innerHTML=previewHtml(f.name, `clearItemFile('${id}')`);
+  input.value='';
+  updateSubmit();
+}
+function clearItemFile(id){ SUB.items[id].file=null; document.getElementById('pv-'+id).innerHTML=''; updateSubmit(); }
+function updateSubmit(){
+  let ok=false;
+  if(SUB.sel.size>0){
+    if(effCommon()){
+      ok = SUB.shared.hospital && SUB.shared.hospital.trim() && SUB.shared.date && SUB.shared.file
+        && [...SUB.sel].every(id=>{ const it=SUB.items[id]; return it && it.amount && String(it.amount).trim(); });
+    } else {
+      ok = [...SUB.sel].every(id=>{ const it=SUB.items[id]; return it && it.hospital && it.hospital.trim() && it.date && it.amount && String(it.amount).trim() && it.file; });
+    }
+  }
+  document.getElementById('subSubmitBtn').disabled=!ok;
+}
+/* ---- 接種日カレンダー（受診者カードごと） ---- */
+const SUBTODAY=new Date(2025,11,31);
+let SUBCAL={vy:2025,vm:9,sel:null,target:null};
+function pad2(n){ return String(n).padStart(2,'0'); }
+function openSubCal(id){
+  SUBCAL.target=id;
+  const cur = (id==='__shared') ? SUB.shared.date : ((SUB.items[id]||{}).date);
+  if(cur){ const p=cur.replace(/\//g,'-').split('-'); SUBCAL.vy=+p[0]; SUBCAL.vm=+p[1]-1; SUBCAL.sel={y:+p[0],m:+p[1]-1,d:+p[2]}; }
+  else { SUBCAL.vy=2025; SUBCAL.vm=9; SUBCAL.sel=null; }
+  renderSubCal();
+  document.getElementById('subCalOverlay').classList.add('show');
+  document.getElementById('subCalModal').classList.add('show');
+}
+function closeSubCal(){ const o=document.getElementById('subCalOverlay'),m=document.getElementById('subCalModal'); if(o)o.classList.remove('show'); if(m)m.classList.remove('show'); }
+function subCalShift(n){ const dt=new Date(SUBCAL.vy,SUBCAL.vm+n,1); SUBCAL.vy=dt.getFullYear(); SUBCAL.vm=dt.getMonth(); renderSubCal(); }
+function renderSubCal(){
+  document.getElementById('subCalMonth').textContent=`${SUBCAL.vy}年${SUBCAL.vm+1}月`;
+  const first=new Date(SUBCAL.vy,SUBCAL.vm,1).getDay(); const dim=new Date(SUBCAL.vy,SUBCAL.vm+1,0).getDate();
+  let cells=''; for(let i=0;i<first;i++) cells+='<span class="cal-day empty"></span>';
+  for(let d=1;d<=dim;d++){
+    const cur=new Date(SUBCAL.vy,SUBCAL.vm,d); const dow=cur.getDay(); const future=cur>SUBTODAY;
+    const sel=SUBCAL.sel&&SUBCAL.sel.y===SUBCAL.vy&&SUBCAL.sel.m===SUBCAL.vm&&SUBCAL.sel.d===d;
+    const cls=`cal-day ${sel?'sel':''} ${dow===0?'sun':''} ${dow===6?'sat':''}`;
+    if(future){ cells+=`<span class="cal-day" style="cursor:default;"><span class="d" style="color:#c7c7cc;">${d}</span></span>`; }
+    else { cells+=`<button class="${cls}" onclick="subCalPick(${d})"><span class="d">${d}</span></button>`; }
+  }
+  document.getElementById('subCalGrid').innerHTML=cells;
+}
+function subCalPick(d){
+  const id=SUBCAL.target; const iso=`${SUBCAL.vy}-${pad2(SUBCAL.vm+1)}-${pad2(d)}`;
+  if(id==='__shared'){
+    SUB.shared.date=iso;
+    const el=document.getElementById('dt-shared'); if(el){ el.textContent=fmtDateJp(iso); el.classList.remove('ph'); }
+    closeSubCal(); updateSubmit();
+  } else {
+    if(SUB.items[id]){ SUB.items[id].date=iso; }
+    const el=document.getElementById('dt-'+id); if(el){ el.textContent=fmtDateJp(iso); el.classList.remove('ph'); }
+    closeSubCal(); updateSubmit();
+  }
+}
+function submitSubsidy(){
+  updateSubmit();
+  if(document.getElementById('subSubmitBtn').disabled){ alert('選択した受診者全員の医療機関名・接種日・金額・領収証画像をご入力のうえ申請してください。'); return; }
+  const no='SUB-2025-'+Math.floor(100000+Math.random()*900000);
+  const common=effCommon();
+  const items=[...SUB.sel].map(id=>{
+    const it=SUB.items[id];
+    const hosp = common ? SUB.shared.hospital.trim() : (it.hospital||'').trim();
+    const date = common ? SUB.shared.date : it.date;
+    return {receiver:memberById(id).name, hospital:hosp+'（提携外）', date, amount:Number(it.amount)};
+  });
+  const total=items.reduce((s,x)=>s+x.amount,0);
+  const names=items.map(i=>i.receiver);
+  SUBS.unshift({id:no, kind:'sub', status:'received', statusLabel:'受付', appliedAt:'2025/10/21',
+    items, amount:total, receiver:names.join('／'), count:items.length, payDate:'', reason:''});
+  NOTIFS.unshift({id:'N'+Date.now(), tag:'subsidy', tagLabel:'補助金', date:'2025/10/21', read:false,
+    title:`【受付】補助金申請を受け付けました（${items.length}件・${no}）`,
+    body:`<p>補助金申請を受け付けました。健保組合にて審査のうえ、結果をご連絡します。</p><ul><li>申請番号：${no}</li><li>受診者：${names.join('／')}</li><li>合計金額：¥${total.toLocaleString()}</li></ul>`});
+  document.getElementById('subDoneNo').textContent=no;
+  document.getElementById('subDoneSummary').innerHTML=
+    `<div class="drow"><span class="k">受診者</span><span class="v">${names.length}名（${names.join('／')}）</span></div>`+
+    items.map(it=>`<div class="drow"><span class="k">${escapeHtml(it.receiver)}</span><span class="v" style="font-size:12px;text-align:right;">${escapeHtml(it.hospital)}<br>${it.date} ／ ¥${it.amount.toLocaleString()}</span></div>`).join('')+
+    `<div class="drow"><span class="k">合計申請額</span><span class="v">¥${total.toLocaleString()}</span></div>`;
+  goTo('subdone');
+}
+
+/* ============================ 履歴 ============================ */
+function renderHistory(){
+  const resItems=[...RESV].sort((a,b)=>b.appliedAt.localeCompare(a.appliedAt));
+  const subItems=[...SUBS].sort((a,b)=>b.appliedAt.localeCompare(a.appliedAt));
+  const box=document.getElementById('historyList');
+  const emptyHtml='<div class="empty" style="text-align:center;color:var(--ink4);padding:18px 0;">履歴はありません</div>';
+  let html='';
+  html+=`<div class="hist-sec"><div class="hist-sec-head"><span class="hs-ico">💉</span>予約履歴<span class="hs-count">${resItems.length}件</span></div>`;
+  html+= resItems.length ? resItems.map(card).join('') : emptyHtml;
+  html+=`</div>`;
+  html+=`<div class="hist-sec" style="margin-top:22px;"><div class="hist-sec-head"><span class="hs-ico">🧾</span>補助金申請履歴<span class="hs-count">${subItems.length}件</span></div>`;
+  html+= subItems.length ? subItems.map(card).join('') : emptyHtml;
+  html+=`</div>`;
+  box.innerHTML=html;
+}
+function card(h){
+  if(h.kind==='res'){
+    const canEdit = (h.status==='pending'||h.status==='confirmed');
+    let foot = `<button class="btn btn-ghost" onclick="openHistDetail('res','${h.id}')">詳細</button>`;
+    if(canEdit){
+      foot = `<button class="btn btn-ghost" onclick="openHistDetail('res','${h.id}')">詳細</button>`
+        + `<button class="btn btn-outline" onclick="askEditReservation('${h.id}')">変更</button>`
+        + `<button class="btn btn-danger" onclick="askCancelReservation('${h.id}')">キャンセル</button>`;
+    }
+    return `<div class="rh-card">
+      <div class="rh-top"><span class="rh-status ${h.status}">${h.statusLabel}</span><span class="rh-no">${h.id}</span></div>
+      <div class="rh-date"><span class="hl">${h.date}</span>${h.status==='pending'?'（確定待ち）':''}</div>
+      <div class="rh-desc">${h.hospital} ／ 受診者 ${h.receivers.length}名</div>
+      <div class="rh-price">¥${h.pay.toLocaleString()}（${h.receivers.length}名分）</div>
+      <div class="rh-foot">${foot}</div></div>`;
+  } else {
+    let foot=`<button class="btn btn-ghost" onclick="openHistDetail('sub','${h.id}')">詳細</button>`;
+    if(h.status==='rejected') foot+=`<button class="btn btn-outline" onclick="reapply('${h.id}')">再申請する</button>`;
+    else if(h.status==='received'||h.status==='reviewing') foot+=`<button class="btn btn-danger" onclick="askWithdrawSubsidy('${h.id}')">取り下げ</button>`;
+    const cnt = h.items?h.items.length:1;
+    const dateLine = h.items ? (cnt===1?('接種日 '+h.items[0].date):(cnt+'件の領収証')) : ('接種日 '+h.date);
+    const descLine = h.items ? (cnt+'名（'+h.receiver+'）') : (h.hospital+' ／ '+h.receiver);
+    return `<div class="rh-card">
+      <div class="rh-top"><span class="rh-status ${h.status}">${h.statusLabel}</span><span class="rh-no">${h.id}</span></div>
+      <div class="rh-date"><span class="hl">${dateLine}</span></div>
+      <div class="rh-desc">${descLine}</div>
+      <div class="rh-price">申請額 ¥${h.amount.toLocaleString()}</div>
+      <div class="rh-foot">${foot}</div></div>`;
+  }
+}
+function openHistDetail(kind,id){
+  let h, body, actions='';
+  if(kind==='res'){ h=RESV.find(x=>x.id===id);
+    document.getElementById('hdTitle').innerHTML='<span class="ico">💉</span> 予約の詳細';
+    body=`<div class="drow"><span class="k">ステータス</span><span class="v"><span class="rh-status ${h.status}">${h.statusLabel}</span></span></div>
+      <div class="drow"><span class="k">受診者</span><span class="v">${h.receivers.join('／')}</span></div>
+      <div class="drow"><span class="k">医療機関</span><span class="v">${h.hospital}</span></div>
+      <div class="drow"><span class="k">日時</span><span class="v">${h.date}</span></div>
+      <div class="drow"><span class="k">ワクチン</span><span class="v">${h.vaccine}</span></div>
+      <div class="drow"><span class="k">窓口負担額</span><span class="v">¥${h.pay.toLocaleString()}</span></div>
+      <div class="drow"><span class="k">電話番号</span><span class="v">${escapeHtml(h.tel||'―')}</span></div>
+      <div class="drow"><span class="k">メール</span><span class="v" style="font-size:12px;">${escapeHtml(h.email||'―')}</span></div>
+      <div class="drow"><span class="k">問診・申送り</span><span class="v" style="white-space:pre-wrap;font-size:12px;">${h.message?escapeHtml(h.message):'特になし'}</span></div>
+      <div class="drow"><span class="k">申込日</span><span class="v">${h.appliedAt}</span></div>`;
+    if(h.status==='pending') body+=`<div class="notice" style="margin-top:14px;"><span class="ni">⏳</span><div>仮予約中です。医療機関の確定後、確定メールをお送りします。</div></div>`;
+    if(h.status==='pending'||h.status==='confirmed'){
+      actions=`<div style="margin-top:14px;display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-outline btn-block" onclick="askEditReservation('${h.id}')">予約を変更する</button>
+        <button class="btn btn-danger btn-block" onclick="askCancelReservation('${h.id}')">予約をキャンセルする</button>
+      </div>`;
+    }
+  } else { h=SUBS.find(x=>x.id===id);
+    document.getElementById('hdTitle').innerHTML='<span class="ico">🧾</span> 補助金申請の詳細';
+    const list = h.items ? h.items : [{receiver:h.receiver, hospital:h.hospital, date:h.date, amount:h.amount}];
+    body=`<div class="drow"><span class="k">ステータス</span><span class="v"><span class="rh-status ${h.status}">${h.statusLabel}</span></span></div>
+      <div class="drow"><span class="k">受診者</span><span class="v">${list.length}名（${list.map(i=>i.receiver).join('／')}）</span></div>`+
+      list.map((it,i)=>`<div class="drow"><span class="k">${escapeHtml(it.receiver)}</span><span class="v" style="font-size:12px;text-align:right;">${escapeHtml(it.hospital)}<br>${it.date} ／ ¥${it.amount.toLocaleString()}</span></div>`).join('')+
+      `<div class="drow"><span class="k">合計申請額</span><span class="v">¥${h.amount.toLocaleString()}</span></div>
+      <div class="drow"><span class="k">振込予定日</span><span class="v">${h.payDate||'―'}</span></div>
+      <div class="drow"><span class="k">申請日</span><span class="v">${h.appliedAt}</span></div>`;
+    if(h.status==='rejected'){ body+=`<div class="notice" style="margin-top:14px;background:rgba(255,59,48,.08);box-shadow:inset 0 0 0 1px rgba(255,59,48,.25);"><span class="ni">⚠️</span><div><b>差戻し理由</b><br>${h.reason||'—'}</div></div>`;
+      actions=`<div style="margin-top:14px;"><button class="btn btn-primary btn-block" onclick="reapply('${h.id}')">内容を修正して再申請する</button></div>`; }
+    else if(h.status==='received'||h.status==='reviewing'){
+      actions=`<div style="margin-top:14px;"><button class="btn btn-danger btn-block" onclick="askWithdrawSubsidy('${h.id}')">申請を取り下げる</button></div>`;
+    }
+  }
+  document.getElementById('hdNo').textContent=id;
+  document.getElementById('hdBody').innerHTML=body;
+  document.getElementById('hdActions').innerHTML=actions;
+  goTo('history-detail');
+}
+/* 確認／完了モーダル（汎用） */
+let _actPending=null;
+function openActModal(){ document.getElementById('actOverlay').classList.add('show'); document.getElementById('actModal').classList.add('show'); }
+function closeActModal(){ document.getElementById('actOverlay').classList.remove('show'); document.getElementById('actModal').classList.remove('show'); _actPending=null; }
+function setActHeader(type,title){
+  const TH={danger:'linear-gradient(135deg,#ff5b51,#d62f24)', blue:'linear-gradient(135deg,#007AFF,#0A6CE0)', green:'linear-gradient(135deg,#2fc15a,#1a8a3e)'};
+  document.getElementById('actHead').style.background = TH[type]||TH.blue;
+  document.getElementById('actTtl').textContent = title;
+}
+function showActConfirm(opts){
+  const type=opts.type||'danger';
+  setActHeader(type, opts.title);
+  document.getElementById('actSub').textContent=opts.sub||'';
+  _actPending=opts.onConfirm;
+  const danger = type==='danger';
+  const okStyle = danger ? 'background:linear-gradient(180deg,#ff6b60,#e0352a);box-shadow:0 6px 18px rgba(224,53,42,.35);' : '';
+  document.getElementById('actBtns').innerHTML=`<div style="display:flex;gap:10px;width:100%;">
+    <button class="btn btn-ghost" style="flex:1;height:50px;" onclick="closeActModal()">やめる</button>
+    <button class="btn btn-primary" style="flex:1;height:50px;${okStyle}" onclick="actConfirm()">${opts.confirmLabel||'実行する'}</button>
+  </div>`;
+  openActModal();
+}
+function showActComplete(res){
+  setActHeader('green', (res&&res.title)||'完了しました');
+  document.getElementById('actSub').textContent=(res&&res.sub)||'';
+  document.getElementById('actBtns').innerHTML=`<button class="btn btn-primary btn-block" onclick="closeActModal(); goTo('history');">履歴へ戻る</button>`;
+}
+function actConfirm(){
+  const fn=_actPending; _actPending=null;
+  const res = fn ? fn() : null;
+  showActComplete(res);
+}
+function pickRowHtml(name, i, onchange){
+  const m=MEMBERS.find(x=>x.name===name);
+  const ini=name.replace(/\s/g,'').slice(0,1);
+  const rel=m?m.rel:'';
+  const sub=m?`${m.kana} ／ ${m.birth}（${age(m.birth)}歳）`:'';
+  return `<label class="pick-row">
+    <input type="checkbox" data-i="${i}" onchange="${onchange}">
+    <span class="pick-check"></span>
+    <span class="pick-av ${m&&m.gender==='女性'?'f':''}">${ini}</span>
+    <span class="pick-txt"><span class="pick-name">${escapeHtml(name)}${rel?`<span class="pick-rel">${rel}</span>`:''}</span>${sub?`<span class="pick-sub">${sub}</span>`:''}</span>
+  </label>`;
+}
+function askCancelReservation(id){
+  const h=RESV.find(x=>x.id===id); if(!h) return;
+  if(h.receivers.length<=1){
+    showActConfirm({ico:'🗑', title:'予約をキャンセルします', sub:`${h.date}\n${h.hospital}\nこの操作は取り消せません。`, confirmLabel:'キャンセルする', onConfirm:()=>cancelReservation(id, h.receivers.slice())});
+    return;
+  }
+  setActHeader('danger','予約のキャンセル');
+  document.getElementById('actSub').textContent='キャンセルする受診者を選んでください。残りの方の予約は継続します。';
+  document.getElementById('actBtns').innerHTML=
+    `<div class="pick-list danger">${h.receivers.map((n,i)=>pickRowHtml(n,i,`updateCancelBtn('${id}')`)).join('')}</div>
+     <div style="display:flex;gap:10px;width:100%;margin-top:18px;">
+       <button class="btn btn-ghost" style="flex:1;height:50px;" onclick="closeActModal()">やめる</button>
+       <button class="btn btn-primary" style="flex:1;height:50px;background:linear-gradient(180deg,#ff6b60,#e0352a);box-shadow:0 6px 18px rgba(224,53,42,.35);" id="cancelGo" disabled onclick="doPartialCancel('${id}')">キャンセル</button>
+     </div>`;
+  openActModal();
+}
+function askWithdrawSubsidy(id){
+  const h=SUBS.find(x=>x.id===id); if(!h) return;
+  showActConfirm({ico:'🗑', title:'補助金申請を取り下げます', sub:`申請番号 ${id}\n受診者 ${h.receiver}\nこの操作は取り消せません。`, confirmLabel:'取り下げる', onConfirm:()=>withdrawSubsidy(id)});
+}
+function updateCancelBtn(id){
+  const checks=[...document.querySelectorAll('#actBtns .pick-row input:checked')];
+  const btn=document.getElementById('cancelGo'); if(!btn) return;
+  btn.disabled = checks.length===0;
+}
+function doPartialCancel(id){
+  const h=RESV.find(x=>x.id===id); if(!h) return;
+  const names=[...document.querySelectorAll('#actBtns .pick-row input:checked')].map(c=>h.receivers[+c.dataset.i]);
+  if(names.length===0) return;
+  const res=cancelReservation(id, names);
+  showActComplete(res);
+}
+function cancelReservation(id, names){
+  const h=RESV.find(x=>x.id===id); if(!h) return null;
+  names = names || h.receivers.slice();
+  const full = names.length>=h.receivers.length;
+  if(full){
+    h.status='cancelled'; h.statusLabel='キャンセル';
+    NOTIFS.unshift({id:'N'+Date.now(), tag:'confirm', tagLabel:'予約', date:'2025/10/21', read:false,
+      title:`【キャンセル】予約をキャンセルしました（${h.id}）`,
+      body:`<p>下記の予約をキャンセルしました。</p><ul><li>予約番号：${h.id}</li><li>医療機関：${escapeHtml(h.hospital)}</li><li>日時：${h.date}</li><li>受診者：${h.receivers.join('／')}</li></ul>`});
+    renderHistory();
+    return {title:'予約をキャンセルしました', sub:`予約番号 ${h.id}`};
+  } else {
+    const unit = Math.round(h.pay / h.receivers.length);
+    const remaining = h.receivers.filter(n=>!names.includes(n));
+    h.receivers = remaining; h.pay = unit*remaining.length;
+    NOTIFS.unshift({id:'N'+Date.now(), tag:'confirm', tagLabel:'予約', date:'2025/10/21', read:false,
+      title:`【一部キャンセル】予約の一部をキャンセルしました（${h.id}）`,
+      body:`<p>下記の受診者の予約をキャンセルしました。</p><ul><li>予約番号：${h.id}</li><li>キャンセル：${names.join('／')}</li><li>継続：${remaining.join('／')}</li><li>日時：${h.date}</li></ul>`});
+    renderHistory();
+    return {title:'選択した方の予約をキャンセルしました', sub:`キャンセル：${names.join('／')}\n継続：${remaining.join('／')}`};
+  }
+}
+function withdrawSubsidy(id){
+  const h=SUBS.find(x=>x.id===id); if(!h) return null;
+  h.status='withdrawn'; h.statusLabel='取り下げ';
+  NOTIFS.unshift({id:'N'+Date.now(), tag:'subsidy', tagLabel:'補助金', date:'2025/10/21', read:false,
+    title:`【取り下げ】補助金申請を取り下げました（${h.id}）`,
+    body:`<p>下記の補助金申請を取り下げました。</p><ul><li>申請番号：${h.id}</li><li>受診者：${escapeHtml(h.receiver)}</li><li>合計金額：¥${h.amount.toLocaleString()}</li></ul>`});
+  renderHistory();
+  return {title:'補助金申請を取り下げました', sub:`申請番号 ${h.id}`};
+}
+function askEditReservation(id){
+  const h=RESV.find(x=>x.id===id); if(!h) return;
+  if(h.receivers.length<=1){ startEdit(id, h.receivers.slice(), []); return; }
+  // 複数人：変更する受診者を選択
+  setActHeader('blue','予約の変更');
+  document.getElementById('actSub').textContent='変更する受診者を選んでください。選んだ方の予約内容（医療機関・日時など）を変更できます。';
+  document.getElementById('actBtns').innerHTML=
+    `<div class="pick-list">${h.receivers.map((n,i)=>pickRowHtml(n,i,`updateEditBtn('${id}')`)).join('')}</div>
+     <div style="display:flex;gap:10px;width:100%;margin-top:18px;">
+       <button class="btn btn-ghost" style="flex:1;height:50px;" onclick="closeActModal()">やめる</button>
+       <button class="btn btn-primary" style="flex:1;height:50px;" id="editGo" disabled onclick="doEditSelect('${id}')">変更</button>
+     </div>`;
+  openActModal();
+}
+function updateEditBtn(id){
+  const checks=[...document.querySelectorAll('#actBtns .pick-row input:checked')];
+  const btn=document.getElementById('editGo'); if(!btn) return;
+  btn.disabled = checks.length===0;
+}
+function doEditSelect(id){
+  const h=RESV.find(x=>x.id===id); if(!h) return;
+  const names=[...document.querySelectorAll('#actBtns .pick-row input:checked')].map(c=>h.receivers[+c.dataset.i]);
+  if(names.length===0) return;
+  const remaining=h.receivers.filter(n=>!names.includes(n));
+  closeActModal();
+  startEdit(id, names, remaining);
+}
+function startEdit(id, names, remaining){
+  const h=RESV.find(x=>x.id===id); if(!h) return;
+  startReserve();
+  RES.editId=id;
+  RES.splitUnit=Math.round(h.pay/h.receivers.length);
+  RES.keepRemaining=remaining||[];
+  const hp=HOSPITALS.find(x=>x.name===h.hospital); RES.hospital=hp||null;
+  RES.receivers=new Set(MEMBERS.filter(m=>names.includes(m.name)).map(m=>m.id));
+  const vc=VACCINES.find(v=>v.name===h.vaccine); RES.vaccine=vc?vc.id:'v_std';
+  RES.tel=h.tel||RES.tel; RES.email=h.email||RES.email; RES.message=h.message||'';
+  const md=h.date.match(/(\d{4})\/(\d{1,2})\/(\d{1,2}).*?(\d{1,2}:\d{2})/);
+  if(md){ RES.date={y:+md[1],m:+md[2]-1,d:+md[3]}; RES.time=md[4]; if(RES.date){ DT.vy=RES.date.y; DT.vm=RES.date.m; } }
+  if(hp){ renderDatetime(); goTo('datetime'); } else { renderHospital(); goTo('hospital'); }
+  const msg = (RES.keepRemaining.length>0)
+    ? `選択した受診者（${names.join('／')}）の希望日時を変更できます。残りの方（${RES.keepRemaining.join('／')}）の予約はそのまま継続します。日時を選び直して「変更を完了」を押してください。`
+    : '希望日時を変更できます。日時を選び直して「変更を完了」を押してください。';
+  alert(msg);
+}
+function reapply(id){
+  const h=SUBS.find(x=>x.id===id); startSubsidy();
+  setTimeout(()=>{
+    if(!h) return;
+    const list = h.items ? h.items : [{receiver:h.receiver, hospital:h.hospital, date:h.date, amount:h.amount}];
+    SUB.editId=h.id; SUB.sel=new Set(); SUB.items={};
+    const hosps=[...new Set(list.map(it=>(it.hospital||'').replace('（提携外）','')))];
+    const dates=[...new Set(list.map(it=>it.date))];
+    const common = list.length<2 ? true : (hosps.length===1 && dates.length===1);
+    SUB.common=common;
+    SUB.shared={hospital:common?(hosps[0]||''):'', date:common?(dates[0]||''):'', file:null, ocr:null};
+    list.forEach(it=>{ const m=MEMBERS.find(x=>x.name===it.receiver); if(m){ SUB.sel.add(m.id);
+      SUB.items[m.id]={hospital:common?'':(it.hospital||'').replace('（提携外）',''), date:common?'':(it.date||''), amount:it.amount||'', file:null, ocr:null}; } });
+    renderSubsidy();
+  },30);
+}
+
+/* ============================ 通知 ============================ */
+function renderNotifs(){
+  document.getElementById('notifList').innerHTML=NOTIFS.map(n=>`
+    <div class="notif-item ${n.read?'read':''}" onclick="openNotif('${n.id}')">
+      <span class="notif-dot"></span>
+      <div class="notif-body">
+        <div class="notif-top"><span class="notif-tag ${n.tag}">${n.tagLabel}</span><span class="notif-date">${n.date}</span></div>
+        <div class="notif-title">${n.title}</div>
+      </div>
+    </div>`).join('');
+}
+function openNotif(id){
+  const n=NOTIFS.find(x=>x.id===id); if(!n) return; n.read=true;
+  document.getElementById('ndTitle').textContent=n.title;
+  document.getElementById('ndDate').textContent=n.date;
+  const tag=document.getElementById('ndTag'); tag.textContent=n.tagLabel; tag.className='notif-tag '+n.tag;
+  document.getElementById('ndBody').innerHTML=n.body;
+  goTo('notification-detail');
+}
+function markAllRead(){ NOTIFS.forEach(n=>n.read=true); renderNotifs(); renderHome(); }
+
+/* ============================ 規約・プライバシー ============================ */
+const DOCS={
+  terms:{ico:'📄',title:'利用規約',body:`
+    <p>本利用規約（以下「本規約」）は、くすりの窓口健康保険組合（以下「当組合」）が提供するインフルエンザ予防接種予約・補助金申請サービス（以下「本サービス」）の利用条件を定めるものです。</p>
+    <h3>第1条（適用）</h3><p>本規約は、本サービスの利用に関する当組合と利用者との一切の関係に適用されます。</p>
+    <h3>第2条（利用資格）</h3><p>本サービスは、当組合の被保険者および被扶養者がご利用いただけます。被保険者証に記載の情報による認証が必要です。</p>
+    <h3>第3条（禁止事項）</h3><ol><li>法令または公序良俗に違反する行為</li><li>他者になりすまして利用する行為</li><li>本サービスの運営を妨害する行為</li><li>虚偽の情報を登録・申請する行為</li></ol>
+    <h3>第4条（免責事項）</h3><p>本サービスで提供する医療・予防接種に関する情報は参考情報であり、最終的な接種可否の判断は医師等の専門家にご相談ください。予防接種による健康被害については、予防接種健康被害救済制度等の対象となる場合があります。</p>
+    <p class="doc-rev">制定日：2026年4月1日</p>`},
+  privacy:{ico:'🔒',title:'プライバシーポリシー',body:`
+    <p>くすりの窓口健康保険組合（以下「当組合」）は、個人情報保護法その他の関連法令を遵守し、利用者の個人情報を適切に取り扱います。</p>
+    <h3>1. 取得する情報</h3><p>氏名、生年月日、性別、保険者番号・記号・番号、連絡先、住所、予約・補助金申請に関する情報（領収証画像・アレルギー等の問診情報を含む）を取得します。</p>
+    <h3>2. 利用目的</h3><ul><li>予防接種予約の受付・確定および医療機関との連絡調整</li><li>補助金申請の受付・審査・振込</li><li>本サービスに関するお問い合わせ対応</li><li>サービスの維持・改善</li></ul>
+    <h3>3. 第三者提供</h3><p>法令に基づく場合を除き、ご本人の同意なく第三者へ提供しません。予約代行・審査のため、必要な範囲で医療機関・健保組合へ情報を提供する場合があります。</p>
+    <h3>4. 安全管理措置</h3><p>領収証画像・申請データを含む個人情報は暗号化（保管時／通信時）し、アクセス権をロールベースで制御します。</p>
+    <p class="doc-rev">制定日：2026年4月1日</p>`},
+};
+function openDoc(type){ const d=DOCS[type]; if(!d)return;
+  document.getElementById('docIco').textContent=d.ico; document.getElementById('docTitle').textContent=d.title;
+  document.getElementById('docBody').innerHTML=d.body; document.getElementById('docBody').scrollTop=0;
+  document.getElementById('docOverlay').classList.add('show'); document.getElementById('docSheet').classList.add('show'); }
+function closeDoc(){ document.getElementById('docOverlay').classList.remove('show'); document.getElementById('docSheet').classList.remove('show'); }
+
+/* ============================ 初期化 ============================ */
+goTo('login');
+</script>
+</body>
+</html>
